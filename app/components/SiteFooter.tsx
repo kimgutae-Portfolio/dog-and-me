@@ -26,6 +26,7 @@ export function SiteFooter() {
             <p>SERVICE</p>
             <Link href="/aiken-omoide-douga">動く絵本＋専用ホームページ</Link>
             <Link href="/uchinoko-kinenbi-douga">うちの子記念日の物語</Link>
+            <Link href="/#works">動く絵本の作品動画</Link>
             <Link href="/film/moka-demo">完成サイトを見る</Link>
             <Link href="/#plans">プラン</Link>
             {APPLICATIONS_OPEN ? (

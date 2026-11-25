@@ -100,7 +100,7 @@ test("server-renders the Japanese landing page", async () => {
   assert.match(html, /専用ものがたりサイトは、いつまで見られますか/);
   assert.match(html, /hero-owner-dog-rainy-home\.png/);
   assert.match(html, /物語案の確認までは無料/);
-  assert.match(html, /通常10〜14営業日が目安/);
+  assert.match(html, /通常3〜5日が目安/);
   assert.ok(
     html.indexOf("A COMPLETE MOVING STORYBOOK") <
       html.indexOf("FIVE MEMORIES OF MOKA"),
@@ -282,7 +282,7 @@ test("server-renders public support and legal pages", async () => {
   assert.match(legalHtml, /相談フォームの送信だけでは料金は発生しません/);
   assert.match(legalHtml, /クレジットカード決済（Stripe）/);
   assert.match(legalHtml, /決済後、制作着手前.*全額返金/);
-  assert.match(legalHtml, /通常10〜14営業日/);
+  assert.match(legalHtml, /通常3〜5日/);
   assert.match(legalHtml, /公開期限・月額利用料なし/);
 
   const contactResponse = await render("/contact");

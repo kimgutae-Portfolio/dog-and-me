@@ -9,6 +9,7 @@ import { StartStoryLink } from "./components/StartStoryLink";
 import { HomeStoryMotion } from "./components/HomeStoryMotion";
 import { HomeFilmPreview } from "./components/HomeFilmPreview";
 import { HomeReviews } from "./components/HomeReviews";
+import { HomeWorks } from "./components/HomeWorks";
 import { HeroMobileScene } from "./components/HeroMobileScene";
 import { ScrollHangingDog } from "./components/ScrollHangingDog";
 import {
@@ -127,7 +128,7 @@ const homeFaqs = [
   ],
   [
     "完成までどのくらいかかりますか？",
-    "必要な素材とお支払いの確認後、通常10〜14営業日が目安です。絵本ページの確認や修正期間によって前後する場合があります。",
+    "必要な素材とお支払いの確認後、通常3〜5日が目安です。絵本ページの確認や修正期間によって前後する場合があります。",
   ],
   [
     "料金には何が含まれますか？",
@@ -387,6 +388,7 @@ export default async function Home() {
       </section>
 
       <HomeReviews />
+      <HomeWorks />
 
       <section className="storybook-preview section" id="story-preview">
         <div className="shell">

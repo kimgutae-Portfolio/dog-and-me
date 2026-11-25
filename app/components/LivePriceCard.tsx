@@ -53,7 +53,7 @@ export function LivePriceCard({ planId = "memory-film" }: { planId?: MemoryPlanI
       )}
       <p className="price-payment-note">
         {APPLICATIONS_OPEN
-          ? "相談・物語案の確認後に決済。通常10〜14営業日で納品します。"
+          ? "相談・物語案の確認後に決済。必要な素材とお支払いの確認後、通常3〜5日で納品します。"
           : "現在はお申し込みとお支払いを受け付けていません。受付開始時に、内容・料金・納期・キャンセル条件を改めてご案内します。"}
         <Link href="/legal">販売条件を確認する</Link>
       </p>

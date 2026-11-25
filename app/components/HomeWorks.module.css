@@ -1,0 +1,281 @@
+.section {
+  --works-gutter: 40px;
+  padding: 68px 0 76px;
+  scroll-margin-top: 28px;
+  color: #403b35;
+  background: #f1ecdf;
+}
+
+.inner {
+  width: min(1180px, calc(100% - var(--works-gutter) * 2));
+  margin: 0 auto;
+}
+
+.heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.heading h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: .035em;
+}
+
+.heading p {
+  margin: 11px 0 0;
+  color: #6b6759;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.heading p span {
+  margin-left: 8px;
+}
+
+.arrows {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  padding-bottom: 3px;
+}
+
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  color: #f8f3e7;
+  border: 1px solid #354338;
+  border-radius: 50%;
+  background: #354338;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.arrows button:hover:not(:disabled) {
+  background: #4e5b49;
+}
+
+.arrows button:disabled {
+  color: #a5a392;
+  border-color: #d5cebd;
+  background: transparent;
+  cursor: default;
+}
+
+.track {
+  display: flex;
+  gap: 20px;
+  margin: 0;
+  padding: 4px 0 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #bab39f transparent;
+  list-style: none;
+}
+
+.track::-webkit-scrollbar {
+  height: 3px;
+}
+
+.track::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: #bab39f;
+}
+
+.item {
+  flex: 0 0 calc((100% - 40px) / 3);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.posterButton {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #d6cdbc;
+  border-radius: 3px;
+  background: #e7dfd0;
+  cursor: pointer;
+}
+
+.posterButton:hover {
+  border-color: #82795e;
+}
+
+.posterButton:focus-visible, .arrows button:focus-visible, .closeButton:focus-visible, .track:focus-visible {
+  outline: 3px solid #ad7455;
+  outline-offset: 3px;
+}
+
+.poster {
+  object-fit: contain;
+}
+
+.posterFooter {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 26px 12px 12px;
+  color: #fff;
+  background: linear-gradient(transparent, rgba(24, 36, 27, .64));
+}
+
+.playBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 255, 255, .42);
+  border-radius: 999px;
+  color: #fff;
+  background: #354338;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.playBadge svg {
+  flex-shrink: 0;
+}
+
+.duration {
+  padding-bottom: 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dialog {
+  width: min(940px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 8px;
+  color: #f8f3e7;
+  background: #27332b;
+  box-shadow: 0 20px 80px rgba(0, 0, 0, .3);
+}
+
+.dialog::backdrop {
+  background: rgba(20, 27, 22, .88);
+}
+
+.dialogHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 17px 20px;
+}
+
+.dialogHeading h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.closeButton {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid #758074;
+  border-radius: 50%;
+  color: #fff;
+  background: #354338;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  background: #4e5a4d;
+}
+
+.playerViewport {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  max-height: 65dvh;
+  background: #121b15;
+}
+
+.playerViewport video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 65dvh;
+  object-fit: contain;
+}
+
+.errorMessage {
+  margin: 0;
+  padding: 14px 20px;
+  color: #e3e3d8;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.errorMessage a {
+  margin-left: 8px;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .section { --works-gutter: 24px; }
+  .item { flex-basis: calc((100% - 20px) / 2); }
+}
+
+@media (max-width: 640px) {
+  .section { --works-gutter: 20px; padding: 39px 0 40px; }
+  .heading { margin-bottom: 19px; }
+  .heading h2 { font-size: 28px; letter-spacing: .025em; }
+  .heading p { margin-top: 9px; font-size: 12px; }
+  .arrows { display: none; }
+  .track { gap: 14px; margin-right: calc(var(--works-gutter) * -1); padding-right: var(--works-gutter); padding-bottom: 13px; }
+  .item { flex-basis: 88%; }
+  .posterFooter { padding: 22px 10px 10px; }
+  .playBadge { min-height: 38px; padding: 9px 12px; font-size: 13px; }
+  .duration { padding-bottom: 10px; font-size: 11px; }
+  .dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); border-radius: 6px; }
+  .dialogHeading { gap: 12px; padding: 12px 14px; }
+  .dialogHeading h2 { font-size: 20px; }
+  .closeButton { width: 44px; height: 44px; }
+  .playerViewport, .playerViewport video { max-height: 62dvh; }
+  .errorMessage { padding: 12px 14px; font-size: 12px; }
+}
+
+@media (max-width: 360px) {
+  .section { --works-gutter: 16px; }
+  .heading h2 { font-size: 26px; }
+  .posterFooter { padding: 20px 9px 9px; }
+  .playBadge { min-height: 36px; padding: 8px 10px; font-size: 12px; }
+}

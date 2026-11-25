@@ -16,7 +16,7 @@ export function SiteHeader() {
           </span>
         </Link>
         <nav className="desktop-nav" aria-label="メインナビゲーション">
-          <Link href="/#story-preview">絵本の世界</Link>
+          <Link href="/#works">作品動画</Link>
           <Link href="/film/moka-demo">完成サイト</Link>
           <Link href="/#flow">制作の流れ</Link>
           <Link href="/#plans">プラン</Link>
@@ -41,7 +41,7 @@ export function SiteHeader() {
             <span />
           </summary>
           <nav aria-label="モバイルナビゲーション">
-            <Link href="/#story-preview">絵本の世界</Link>
+            <Link href="/#works">作品動画</Link>
             <Link href="/film/moka-demo">完成サイト</Link>
             <Link href="/#flow">制作の流れ</Link>
             <Link href="/#plans">プラン</Link>
