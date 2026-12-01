@@ -7,6 +7,7 @@ type AnalyticsWindow = typeof window & { dataLayer?: unknown[]; gtag?: (...args:
 const directlyForwarded = new Set([
   "sign_up", "signup_confirmation_sent", "proposal_view", "proposal_select",
   "begin_checkout", "checkout_error", "checkout_cancel", "purchase",
+  "guide_work_click", "guide_video_play",
 ]);
 const memoryDedupe = new Set<string>();
 

@@ -213,6 +213,7 @@ export default function InuOmoideZukuriPage() {
         <p>
           体調が優れないときは撮影を優先せず、そばで過ごすことを選びましょう。あとから文章だけで「あの日はここで一緒に過ごした」と記録することも、十分な思い出の残し方です。
         </p>
+        <p>普段の時間から何を残すか迷ったら、<Link href="/senior-dog-memories">老犬との思い出を写真・動画・言葉に残す具体例</Link>もご覧ください。</p>
       </section>
 
       <section>

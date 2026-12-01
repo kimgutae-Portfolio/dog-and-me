@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage } from "../components/InfoPage";
+import { GuideStoryOffer } from "../components/GuideStoryOffer";
 import { SeoGuideLinks } from "../components/SeoGuideLinks";
 import { StartStoryLink } from "../components/StartStoryLink";
 import { createGuideStructuredData } from "../lib/seo";
 import { DEFAULT_SITE_ORIGIN } from "../lib/site";
+import styles from "../components/MemoryGuide.module.css";
 
 const path = "/dog-birthday-message";
 const title = "愛犬の誕生日メッセージ例文8選｜写真と一緒に残す言葉の書き方";
@@ -18,6 +20,7 @@ export const metadata: Metadata = {
     type: "article", locale: "ja_JP",
     images: [{ url: "/film/moka/03-storybook-bread.webp", width: 1672, height: 941, alt: "日常の一場面を描いた愛犬の水彩絵本" }],
   },
+  twitter: { card: "summary_large_image", title, description, images: ["/film/moka/03-storybook-bread.webp"] },
 };
 
 const examples = [
@@ -51,26 +54,38 @@ export default function DogBirthdayMessagePage() {
     },
   ];
   return (
-    <InfoPage eyebrow="BIRTHDAY MESSAGE GUIDE" title="愛犬の誕生日メッセージ例文8選" lead="お祝いの言葉に、その子らしい思い出をひとつ。短いメッセージから動画に添える一文まで、ご家族の言葉で残すためのヒントをご紹介します。">
+    <InfoPage eyebrow="BIRTHDAY MESSAGE GUIDE" title={<><span className={styles.titlePhrase}>愛犬の誕生日</span><wbr /><span className={styles.titlePhrase}>メッセージ例文8選</span></>} lead="お祝いの言葉に、その子らしい思い出をひとつ。短いメッセージから動画に添える一文まで、ご家族の言葉で残すためのヒントをご紹介します。" articleClassName={styles.article}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <nav className="seo-breadcrumb" aria-label="パンくずリスト"><Link href="/">WAN MEMORY</Link><span aria-hidden="true">/</span><span>愛犬の誕生日メッセージ</span></nav>
+      <p className={styles.byline}>編集：WAN MEMORY <span aria-hidden="true">/</span><Link href="/guides">愛犬の思い出ガイド</Link></p>
       <section className="seo-lead-panel">
-        <p>「お誕生日おめでとう」のあとに、何を書こう。そんなときは、立派な文章にしようとせず、最近かわいいと思った仕草や一緒に過ごした場面を思い浮かべてみてください。写真だけでは思い出しにくい、その日の気持ちも残せます。</p>
-        <p>この記事の例文は、ご家族が書くためのオリジナル文例です。お客様のレビューや実際のエピソードではありません。愛犬に合う言葉に置き換えてお使いください。</p>
+        <h2>短く伝えるなら、この一言から。</h2>
+        <p className={styles.message}>お誕生日おめでとう。<br />今日もそばにいてくれて、ありがとう。</p>
+        <p>名前を呼んで、お祝いと「ありがとう」をひとつずつ。それだけでも、ご家族からのメッセージになります。下の8つのオリジナル文例は、名前や実際の思い出に合わせてお使いください。</p>
         <Link href="/dog-birthday-message-english" className="text-link">
           愛犬の誕生日に使える英語の例文と和訳を見る →
         </Link>
       </section>
+      <aside className={styles.related} aria-label="写真と言葉を作品に残す方へ"><p>今年の写真と、この言葉を一緒に残したい方へ。</p><a href="#birthday-storybook">愛犬が主人公の完成動画と料金を見る →</a></aside>
       <nav className="seo-toc" aria-label="この記事の目次"><p>この記事の目次</p><ul>
-        <li><a href="#examples">場面別のメッセージ例文8選</a></li>
+        <li><a href="#examples">例文1〜4：短文・1歳・名前・家族</a></li>
+        <li><a href="#more-examples">例文5〜8：仕草・散歩・感謝の言葉</a></li>
         <li><a href="#writing">自分たちらしい言葉にする3つのコツ</a></li>
         <li><a href="#photos">写真・動画と一緒に残す方法</a></li>
+        <li><a href="#birthday-storybook">完成動画・料金・制作の流れ</a></li>
         <li><a href="#faq">よくある質問</a></li>
       </ul></nav>
       <section id="examples"><h2>愛犬の誕生日に贈る、場面別メッセージ例文8選</h2>
-        {examples.map(([heading, message, tip], i) => <section key={heading}>
-          <h3>{i + 1}. {heading}</h3><blockquote><p>{message}</p></blockquote><p>{tip}</p>
-        </section>)}
+        <div className={styles.cards}>{examples.slice(0, 4).map(([heading, message, tip], i) => <article className={styles.card} key={heading}>
+          <h3>{i + 1}. {heading}</h3><p className={styles.message}>{message}</p><p className={styles.tip}>{tip}</p>
+        </article>)}</div>
+        <p><a href="#more-examples">続けて例文5〜8を読む ↓</a></p>
+      </section>
+      <GuideStoryOffer id="birthday-storybook" location="birthday_message" />
+      <section id="more-examples"><h2>仕草や日常、長く一緒に過ごした子への言葉</h2>
+        <div className={styles.cards}>{examples.slice(4).map(([heading, message, tip], i) => <article className={styles.card} key={heading}>
+          <h3>{i + 5}. {heading}</h3><p className={styles.message}>{message}</p><p className={styles.tip}>{tip}</p>
+        </article>)}</div>
       </section>
       <section id="writing"><h2>自分たちらしい言葉にする3つのコツ</h2>
         <ol className="seo-photo-list">
@@ -86,10 +101,11 @@ export default function DogBirthdayMessagePage() {
           <article><h3>エピソードを添えて動く絵本に</h3><p>写真を撮った場所や、その日の出来事も一緒に残すと、物語にするための材料になります。WAN MEMORYでは、写真とエピソードから愛犬を主人公にした動く絵本を制作します。</p></article>
         </div>
         <p>写真を選ぶ段階なら<Link href="/dog-photo-guide">動く絵本の写真選びガイド</Link>、動画の構成を考えるなら<Link href="/aiken-shashin-douga">愛犬の写真を動画にする方法</Link>もご覧ください。</p>
+        <p>今年の一枚をこれから撮るなら、<Link href="/dog-birthday-photo">おうちで撮る愛犬の誕生日写真のアイデア</Link>も参考にしてみてください。</p>
       </section>
-      <section><h2>誕生日の一日だけでなく、いつもの毎日も</h2><p>記念撮影の一枚に加えて、家でくつろぐ姿やお散歩の写真にも、その年の愛犬らしさが残っています。特別なイベントがなくても、写真を見て思い出すことを短く書き留めてみてください。</p><p>家族に迎えた日をお祝いする場合は、<Link href="/uchinoko-kinenbi-douga">うちの子記念日のプレゼントガイド</Link>も参考になります。</p></section>
+      <section><h2>誕生日の一日だけでなく、いつもの毎日も</h2><p>記念撮影の一枚に加えて、家でくつろぐ姿やお散歩の写真にも、その年の愛犬らしさが残っています。特別なイベントがなくても、写真を見て思い出すことを短く書き留めてみてください。</p><p>家族に迎えた日をお祝いする場合は、<Link href="/uchinoko-kinenbi-message">うちの子記念日のメッセージ例文</Link>や、<Link href="/uchinoko-kinenbi-douga">記念日のプレゼントガイド</Link>も参考になります。</p></section>
       <section id="faq" className="seo-faq"><h2>愛犬の誕生日メッセージについてよくある質問</h2>{faqs.map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true">＋</span></summary><p>{a}</p></details>)}</section>
-      <aside className="seo-cta"><p>写真と、その日に伝えたかった言葉から。</p><h2>愛犬との思い出を、動く絵本に。</h2><p>完成した作品は専用ホームページでご家族と見返せます。まずは制作例をご覧ください。</p><div><Link className="button button-primary" href="/film/moka-demo">完成作品を見る →</Link><StartStoryLink className="button button-outline">物語を相談する</StartStoryLink></div></aside>
+      <aside className="seo-cta"><h2>今年の「ありがとう」を、作品に。</h2><p>写真と思い出を入力して、物語案と制作条件を確認。お支払いはそのあとです。</p><div><StartStoryLink className="button button-primary" planId="video-only" ctaLocation="birthday_message_bottom">動画プランで制作を始める →</StartStoryLink><a className="button button-outline" href="#birthday-storybook">完成動画と2つのプランを見る</a></div></aside>
       <SeoGuideLinks currentPath={path} />
     </InfoPage>
   );

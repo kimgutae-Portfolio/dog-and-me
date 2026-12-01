@@ -28,7 +28,7 @@ function browser(path = "/studio?order=private-order&session_id=private-session#
 
 test("analytics excludes customer/operator paths and strips private URL data without losing landing attribution", () => {
   for (const path of ["/admin", "/admin/orders", "/memory/private", "/film/customer", "/moka01"]) assert.equal(config.isAnalyticsPath(path), false);
-  for (const path of ["/", "/start", "/auth", "/story", "/studio", "/film/moka-demo", "/guides", "/inu-omoide-zukuri", "/pet-loss-aiken-omoide", "/dog-birthday-message", "/aiken-photo-goods"]) assert.equal(config.isAnalyticsPath(path), true);
+  for (const path of ["/", "/start", "/auth", "/story", "/studio", "/film/moka-demo", "/guides", "/inu-omoide-zukuri", "/pet-loss-aiken-omoide", "/dog-birthday-message", "/dog-birthday-photo", "/uchinoko-kinenbi-message", "/senior-dog-memories", "/aiken-photo-goods"]) assert.equal(config.isAnalyticsPath(path), true);
   assert.equal(config.analyticsPageLocation("https://www.wanmemory.com/studio?order=UUID&session_id=secret#payment"), "https://www.wanmemory.com/studio");
   assert.equal(config.analyticsPageLocation("https://www.wanmemory.com/?utm_source=google&utm_campaign=pet_memory&gclid=click-ID&email=hello@example.com#x"), "https://www.wanmemory.com/?utm_source=google&utm_campaign=pet_memory&gclid=click-ID");
   assert.equal(config.analyticsPageLocation("https://www.wanmemory.com/private-dog?token=secret"), "");
@@ -45,6 +45,11 @@ test("referrer sanitization preserves Google and Instagram acquisition origins w
     ["https://www.instagram.com/customer-profile/?igsh=private", "https://www.instagram.com"],
     ["https://www.wanmemory.com/auth?access_token=secret#token", "https://www.wanmemory.com/auth"],
     ["https://www.wanmemory.com/aiken-photo-goods?utm_source=google&email=private#photos", "https://www.wanmemory.com/aiken-photo-goods"],
+    ["https://www.wanmemory.com/dog-birthday-message?email=private#examples", "https://www.wanmemory.com/dog-birthday-message"],
+    ["https://www.wanmemory.com/dog-birthday-photo?order=private#photos", "https://www.wanmemory.com/dog-birthday-photo"],
+    ["https://wanmemory.com/uchinoko-kinenbi-message?session_id=private#messages", "https://wanmemory.com/uchinoko-kinenbi-message"],
+    ["https://www.wanmemory.com/senior-dog-memories?email=private#photos", "https://www.wanmemory.com/senior-dog-memories"],
+    ["https://www.wanmemory.com/senior-dog-memories-customer?token=secret", ""],
     ["https://wanmemory.com/private-dog?token=secret", ""],
     ["https://www.wanmemory.com/admin/orders?order=private", ""],
     ["https://www.wanmemory.com/film/customer?token=secret", ""],
@@ -63,6 +68,13 @@ test("initial GTM bootstrap applies the same safe referrer before loading any ta
     ["https://www.wanmemory.com/private-dog?order=private", ""],
     ["https://www.wanmemory.com/studio?session_id=secret", "https://www.wanmemory.com/studio"],
     ["https://www.wanmemory.com/aiken-photo-goods?email=private#photos", "https://www.wanmemory.com/aiken-photo-goods"],
+    ["https://www.wanmemory.com/dog-birthday-message?email=private#examples", "https://www.wanmemory.com/dog-birthday-message"],
+    ["https://www.wanmemory.com/dog-birthday-photo?order=private#photos", "https://www.wanmemory.com/dog-birthday-photo"],
+    ["https://wanmemory.com/uchinoko-kinenbi-message?session_id=private#messages", "https://wanmemory.com/uchinoko-kinenbi-message"],
+    ["https://www.wanmemory.com/senior-dog-memories?email=private#photos", "https://www.wanmemory.com/senior-dog-memories"],
+    ["https://www.wanmemory.com/senior-dog-memories-customer?token=secret", ""],
+    ["https://www.wanmemory.com/memory/private?token=secret", ""],
+    ["https://www.wanmemory.com/film/customer?token=secret", ""],
   ]) {
     const window = { location: new URL("https://www.wanmemory.com/?utm_source=google&email=private") };
     const document = { referrer, getElementsByTagName: () => [{ parentNode: { insertBefore() {} } }], createElement: () => ({}) };
@@ -89,6 +101,60 @@ test("photo goods guide landing attribution excludes personal query and hash dat
   assert.equal(settings.page_location, expected);
   assert.equal(settings.page_referrer, "https://www.google.co.jp");
   assert.doesNotMatch(JSON.stringify(settings), /email|private-order|#photos/);
+});
+
+test("public guide landings retain campaign attribution without private URL data", () => {
+  const component = readFileSync(new URL("../app/components/GoogleTagManager.tsx", import.meta.url), "utf8");
+  const script = component.match(/\{`(\(function[\s\S]*?)`\}/)?.[1].replace("${GOOGLE_TAG_MANAGER_ID}", "GTM-test");
+  assert.ok(script);
+  for (const path of ["/dog-birthday-photo", "/uchinoko-kinenbi-message", "/senior-dog-memories"]) {
+    const raw = `https://www.wanmemory.com${path}?utm_source=google&utm_medium=organic&utm_campaign=dog_birthday&utm_content=photo-guide&gclid=click-ID&email=private&order=private-order&session_id=private-session#access_token=secret`;
+    const expected = `https://www.wanmemory.com${path}?utm_source=google&utm_medium=organic&utm_campaign=dog_birthday&utm_content=photo-guide&gclid=click-ID`;
+    assert.equal(config.analyticsPageLocation(raw), expected);
+    assert.equal(config.isAnalyticsPath(`${path}-customer`), false);
+
+    const window = { location: new URL(raw) };
+    const document = { referrer: "https://www.google.co.jp/search?q=private", getElementsByTagName: () => [{ parentNode: { insertBefore() {} } }], createElement: () => ({}) };
+    vm.runInNewContext(script, { window, document, URL, URLSearchParams, Date });
+    const settings = window.dataLayer.find((item) => item[0] === "set")[1];
+    assert.equal(settings.page_location, expected);
+    assert.equal(settings.page_referrer, "https://www.google.co.jp");
+    assert.doesNotMatch(JSON.stringify(settings), /email|private|session_id|access_token|#|secret/);
+  }
+});
+
+test("guide video and work events each use only one direct Google forwarding path", () => {
+  for (const path of ["/dog-birthday-message", "/dog-birthday-photo", "/uchinoko-kinenbi-message", "/senior-dog-memories"]) {
+    const { window, document, analytics } = browser(`${path}?utm_source=google&utm_medium=organic&email=private#secret`);
+    document.referrer = "https://www.wanmemory.com/dog-birthday-message?order=private#examples";
+    analytics.trackEvent("guide_video_play", { cta_location: "birthday_offer", work_id: "moka" });
+    analytics.trackEvent("guide_work_click", { cta_location: "birthday_offer_website_example", work_id: "moka" });
+
+    const customEvents = window.dataLayer.filter((item) => item.event);
+    assert.equal(customEvents.length, 0);
+    const commands = window.dataLayer.filter((item) => item[0] === "event");
+    assert.equal(commands.length, 2);
+    for (const name of ["guide_video_play", "guide_work_click"]) {
+      const matching = commands.filter((item) => item[1] === name);
+      assert.equal(matching.length, 1);
+      assert.equal(matching[0][2].send_to, "G-31J209RFN1");
+      assert.equal(matching[0][2].page_location, `https://www.wanmemory.com${path}?utm_source=google&utm_medium=organic`);
+      assert.equal(matching[0][2].page_referrer, "https://www.wanmemory.com/dog-birthday-message");
+      assert.equal(matching[0][2].work_id, "moka");
+    }
+    assert.doesNotMatch(JSON.stringify(window.dataLayer), /email|private|secret|#examples/);
+  }
+});
+
+test("guide events cannot enable analytics on private customer pages", () => {
+  for (const path of ["/moka01", "/memory/private", "/film/customer", "/dog-birthday-photo-customer", "/uchinoko-kinenbi-message-customer", "/senior-dog-memories-customer"]) {
+    assert.equal(config.isAnalyticsPath(path), false);
+    assert.equal(config.analyticsPageLocation(`https://www.wanmemory.com${path}?utm_source=google&token=secret`), "");
+    const { window, analytics } = browser(`${path}?order=private#secret`);
+    analytics.trackEvent("guide_video_play", { work_id: "moka" });
+    analytics.trackEvent("guide_work_click", { work_id: "moka" });
+    assert.equal(window.dataLayer, undefined);
+  }
 });
 
 test("legacy GTM events and new direct Google tag events have one forwarding path", () => {
