@@ -82,7 +82,7 @@ export function HomeWorks() {
             <button type="button" aria-label="次の制作例を見る" aria-controls="home-works-track" disabled={edges.end} onClick={() => moveTrack(1)}>→</button>
           </div>
         </div>
-        <ul className={styles.track} ref={trackRef} id="home-works-track" aria-label="動く絵本の映像6作品" aria-describedby="home-works-hint" tabIndex={0}>
+        <ul className={styles.track} ref={trackRef} id="home-works-track" aria-label={`動く絵本の映像${videoWorks.length}作品`} aria-describedby="home-works-hint" tabIndex={0}>
           {videoWorks.map((work) => (
             <li className={styles.item} key={work.id}>
               <button
@@ -154,7 +154,10 @@ export function HomeWorks() {
                 お使いのブラウザーでは動画を再生できません。
               </video>
             </div>
-            {failedId === activeWork.id && <p className={styles.errorMessage} role="alert">動画を読み込めませんでした。<a href={activeWork.instagramUrl} target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a></p>}
+            {failedId === activeWork.id && <p className={styles.errorMessage} role="alert">
+              動画を読み込めませんでした。
+              {activeWork.instagramUrl && <a href={activeWork.instagramUrl} target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>}
+            </p>}
           </div>
         )}
       </dialog>

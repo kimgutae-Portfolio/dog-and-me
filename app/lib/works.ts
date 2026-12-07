@@ -4,7 +4,7 @@ export type VideoWork = {
   description: string;
   videoSrc: string;
   posterSrc: string;
-  instagramUrl: string;
+  instagramUrl?: string;
   durationSeconds?: number;
   width?: number;
   height?: number;
@@ -12,6 +12,11 @@ export type VideoWork = {
 };
 
 const sources = [
+  {
+    id: "nico", title: "ニコと私の五つの思い出", publishedOn: "2026-12-07",
+    description: "お迎えの日、夏のひまわり、秋のキャンプ。ミニチュア・シュナウザーのニコと過ごした五つの思い出を描いたサンプル作品。",
+    durationSeconds: 38.8,
+  },
   {
     id: "DgHES2JiK8S", title: "こむぎと、五つの記憶", publishedOn: "2026-11-24",
     description: "桜の公園、海、誕生日。いつもの日々をつないだ五つの記憶。",
@@ -45,12 +50,12 @@ const sources = [
 ];
 
 export const videoWorks: readonly VideoWork[] = sources.map((work) => ({
+  durationSeconds: 38.915238,
   ...work,
   videoSrc: `/works/${work.id}.mp4`,
   posterSrc: `/works/${work.id}.jpg`,
   width: 1280,
   height: 720,
-  durationSeconds: 38.915238,
 }));
 
 export function formatWorkDuration(seconds: number) {
