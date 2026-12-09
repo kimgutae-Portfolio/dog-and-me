@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { hasCurrentConsent } from "../../../lib/consent";
+import { customerLocale, customerPath, customerPlanName } from "../../../lib/i18n/locale";
 import { getMemoryPlan, isMemoryPlanId } from "../../../lib/pricing";
 import { sendPaymentRequestNotification } from "../../../lib/email/messageNotification";
 import { APPLICATIONS_OPEN, DEFAULT_SITE_ORIGIN } from "../../../lib/site";
@@ -12,6 +13,7 @@ export const runtime = "nodejs";
 
 type CheckoutRequest = {
   orderId?: unknown;
+  locale?: unknown;
 };
 
 const UUID_PATTERN =
@@ -108,6 +110,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid_plan" }, { status: 409 });
   }
   const plan = getMemoryPlan(order.plan_id);
+  const locale = customerLocale(payload.locale === "ja" || payload.locale === "en" ? payload.locale : order.customer_locale);
+  const studioPath = customerPath(locale, "/studio");
   if (order.payment_status === "paid") {
     return NextResponse.json({ paid: true });
   }
@@ -148,9 +152,10 @@ export async function POST(request: NextRequest) {
     if (refreshed.data) order = refreshed.data as MemoryOrder;
     const emailResult = await sendPaymentRequestNotification({
       to: authData.user.email ?? "",
+      locale,
       petName: order.pet_name,
       amount: order.quoted_price,
-      studioUrl: `${(process.env.SITE_ORIGIN || DEFAULT_SITE_ORIGIN).replace(/\/+$/, "")}/studio?order=${encodeURIComponent(order.id)}#payment`,
+      studioUrl: `${(process.env.SITE_ORIGIN || DEFAULT_SITE_ORIGIN).replace(/\/+$/, "")}${studioPath}?order=${encodeURIComponent(order.id)}#payment`,
       idempotencyKey: `payment-request-${order.id}-${order.updated_at}`,
     });
     if (!emailResult.sent) {
@@ -227,11 +232,19 @@ export async function POST(request: NextRequest) {
 
   const stripe = getStripeServerClient();
   if (activeSession?.stripe_session_id) {
-    const existing = await stripe.checkout.sessions.retrieve(
+    let existing = await stripe.checkout.sessions.retrieve(
       activeSession.stripe_session_id,
     );
     if (existing.status === "open" && existing.url) {
-      return NextResponse.json({ url: existing.url });
+      if (existing.locale === locale) return NextResponse.json({ url: existing.url });
+      try {
+        existing = await stripe.checkout.sessions.expire(existing.id);
+      } catch {
+        existing = await stripe.checkout.sessions.retrieve(existing.id);
+        if (existing.status === "open") {
+          return NextResponse.json({ error: "checkout_is_being_prepared" }, { status: 409 });
+        }
+      }
     }
     if (existing.status === "complete") {
       return NextResponse.json({ processing: true });
@@ -292,8 +305,9 @@ export async function POST(request: NextRequest) {
       const existing = await stripe.checkout.sessions.retrieve(
         concurrentSession.stripe_session_id,
       );
-      if (existing.status === "open" && existing.url)
+      if (existing.status === "open" && existing.url && existing.locale === locale)
         return NextResponse.json({ url: existing.url });
+      if (existing.status === "complete") return NextResponse.json({ processing: true });
     }
     if (concurrentSession) {
       return NextResponse.json(
@@ -328,7 +342,8 @@ export async function POST(request: NextRequest) {
     const session = await stripe.checkout.sessions.create(
       {
         mode: "payment",
-        locale: "ja",
+        locale,
+        adaptive_pricing: { enabled: false },
         payment_method_types: ["card"],
         customer_email: authData.user.email ?? undefined,
         client_reference_id: order.id,
@@ -339,8 +354,10 @@ export async function POST(request: NextRequest) {
               currency: "jpy",
               unit_amount: order.quoted_price,
               product_data: {
-                name: `WAN MEMORY ${plan.name}`,
-                description: `${order.pet_name}ちゃんの動く絵本制作（${order.order_number}・税込）`,
+                name: `WAN MEMORY ${customerPlanName(plan, locale)}`,
+                description: locale === "en"
+                  ? `Moving storybook for ${order.pet_name} (${order.order_number}, tax included)`
+                  : `${order.pet_name}ちゃんの動く絵本制作（${order.order_number}・税込）`,
               },
             },
           },
@@ -351,8 +368,8 @@ export async function POST(request: NextRequest) {
           metadata,
           receipt_email: authData.user.email ?? undefined,
         },
-        success_url: `${origin}/studio?order=${encodeURIComponent(order.id)}&payment=success&session_id={CHECKOUT_SESSION_ID}#payment`,
-        cancel_url: `${origin}/studio?order=${encodeURIComponent(order.id)}&payment=cancelled#payment`,
+        success_url: `${origin}${studioPath}?order=${encodeURIComponent(order.id)}&payment=success&session_id={CHECKOUT_SESSION_ID}#payment`,
+        cancel_url: `${origin}${studioPath}?order=${encodeURIComponent(order.id)}&payment=cancelled#payment`,
         expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
         submit_type: "pay",
       },

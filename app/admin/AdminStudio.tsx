@@ -1801,10 +1801,20 @@ export function AdminStudio() {
   const notifyReviewVideoPublished = (orderId: string) =>
     notifyCustomerByMessage(
       orderId,
-      "確認映像を公開しました。制作室で映像をご確認ください。修正をご希望の場合は、確認映像の修正依頼から対象の1場面と内容をお知らせください。",
+      order?.customer_locale === "en"
+        ? "Your preview video is ready in your studio. Watch it and approve it, or use the revision form to tell us which scene you would like adjusted."
+        : "確認映像を公開しました。制作室で映像をご確認ください。修正をご希望の場合は、確認映像の修正依頼から対象の1場面と内容をお知らせください。",
     );
 
   const notifyFinalDelivery = async (currentOrder: MemoryOrder) => {
+    if (currentOrder.customer_locale === "en") {
+      return notifyCustomerByMessage(
+        currentOrder.id,
+        getMemoryPlan(currentOrder.plan_id).includesWebsite
+          ? "Your finished storybook and dedicated website are ready. Open your studio to watch the film and view your website."
+          : "Your finished storybook is ready. Open your studio and select Download your finished MP4 to save the video.",
+      );
+    }
     if (!getMemoryPlan(currentOrder.plan_id).includesWebsite) {
       return notifyCustomerByMessage(currentOrder.id, [
         `${currentOrder.pet_name}ちゃんの動く絵本が完成しました。`,
@@ -1923,7 +1933,9 @@ export function AdminStudio() {
     else {
       const notification = await notifyCustomerByMessage(
         order.id,
-        "物語案A・Bを公開しました。制作室で2案をご確認のうえ、進めたい案を1つ選択してください。",
+        order.customer_locale === "en"
+          ? "Your two story concepts are ready. Open your studio to review both and choose the one you would like us to make."
+          : "物語案A・Bを公開しました。制作室で2案をご確認のうえ、進めたい案を1つ選択してください。",
       );
       setNotice(
         notification.saved
@@ -2065,6 +2077,7 @@ export function AdminStudio() {
       job: {
         id: order.order_number,
         pet_name: order.pet_name,
+        customer_locale: order.customer_locale ?? "ja",
         name_kana: order.name_kana,
         breed: order.breed,
         age_text: order.age_text,
@@ -2273,8 +2286,10 @@ export function AdminStudio() {
       ]);
       const suffix = stage === "concept" ? "01-concept-proposal" : "02-storybook-images";
       const root = `${safeArchiveSegment(order.order_number)}-${suffix}`;
-      const prompt =
-        stage === "concept" ? CONCEPT_PROPOSAL_PROMPT : STORYBOOK_IMAGE_PROMPT;
+      const basePrompt = stage === "concept" ? CONCEPT_PROPOSAL_PROMPT : STORYBOOK_IMAGE_PROMPT;
+      const prompt = order.customer_locale === "en"
+        ? `${basePrompt}\n\nOutput language for this order: English. Write all customer-facing story titles, concepts, summaries and captions in natural English. This overrides Japanese-language output instructions above. Keep the requested JSON keys and format.`
+        : basePrompt;
       const startHere =
         stage === "concept"
           ? [
@@ -2903,7 +2918,9 @@ export function AdminStudio() {
       const notification = open
         ? await notifyCustomerByMessage(
             order.id,
-            "写真と物語文の変更を受け付けられる状態にしました。現在の決済・制作状況にかかわらず、制作室から写真の追加・削除と文章の修正ができます。変更後は担当者が内容を再確認します。",
+            order.customer_locale === "en"
+              ? "You can now update your photos and captions from your studio. We’ll review your changes before continuing."
+              : "写真と物語文の変更を受け付けられる状態にしました。現在の決済・制作状況にかかわらず、制作室から写真の追加・削除と文章の修正ができます。変更後は担当者が内容を再確認します。",
           )
         : null;
       setNotice(
@@ -4166,7 +4183,7 @@ export function AdminStudio() {
                   <span>
                     {customer?.full_name || customer?.email || order.user_id}
                   </span>
-                  <p>{plan.name} · ¥{formatYen(order.quoted_price)}（税込）</p>
+                  <p>{plan.name} · ¥{formatYen(order.quoted_price)}（税込）{order.customer_locale === "en" && " · 顧客対応：英語"}</p>
                 </div>
                 <div className="admin-title-actions">
                   {plan.includesWebsite && order.status === "delivered" && (

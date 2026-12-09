@@ -1,6 +1,9 @@
+import type { CustomerLocale } from "../i18n/locale";
+
 type CustomerMessageNotificationInput = {
   to: string;
   studioUrl: string;
+  locale?: CustomerLocale;
   idempotencyKey: string;
 };
 
@@ -28,15 +31,23 @@ export async function sendPasswordResetNotification({
   to,
   recoveryUrl,
   idempotencyKey,
+  locale,
 }: {
   to: string;
   recoveryUrl: string;
+  locale?: CustomerLocale;
   idempotencyKey: string;
 }): Promise<CustomerMessageNotificationResult> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.RESEND_FROM_EMAIL?.trim();
   if (!apiKey || !from) return { sent: false, reason: "not_configured" };
 
+  if (locale === "en") return sendEnglishNotification({
+    apiKey, from, to, idempotencyKey,
+    subject: "WAN MEMORY | Reset your password",
+    message: "Use the link below to reset your password. If you did not request this, ignore this email.",
+    url: recoveryUrl, action: "Reset password",
+  });
   const safeRecoveryUrl = escapeHtml(recoveryUrl);
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -81,11 +92,18 @@ export async function sendCustomerMessageNotification({
   to,
   studioUrl,
   idempotencyKey,
+  locale,
 }: CustomerMessageNotificationInput): Promise<CustomerMessageNotificationResult> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.RESEND_FROM_EMAIL?.trim();
   if (!apiKey || !from) return { sent: false, reason: "not_configured" };
 
+  if (locale === "en") return sendEnglishNotification({
+    apiKey, from, to, idempotencyKey,
+    subject: "WAN MEMORY | A message from your director",
+    message: "Your director sent you a message. Sign in to read it in your studio.",
+    url: studioUrl, action: "Open your studio",
+  });
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -120,6 +138,7 @@ type PaymentRequestNotificationInput = {
   petName: string;
   amount: number;
   studioUrl: string;
+  locale?: CustomerLocale;
   idempotencyKey: string;
 };
 
@@ -129,12 +148,20 @@ export async function sendPaymentRequestNotification({
   amount,
   studioUrl,
   idempotencyKey,
+  locale,
 }: PaymentRequestNotificationInput): Promise<CustomerMessageNotificationResult> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.RESEND_FROM_EMAIL?.trim();
   if (!apiKey || !from) return { sent: false, reason: "not_configured" };
 
   const formattedAmount = new Intl.NumberFormat("ja-JP").format(amount);
+  if (locale === "en") return sendEnglishNotification({
+    apiKey, from, to, idempotencyKey,
+    subject: "WAN MEMORY | Your order is ready for payment",
+    message: `The amount due for ${petName}’s storybook is ¥${formattedAmount} JPY (tax included). Review the scope, delivery estimate and cancellation terms in your studio before paying by card.`,
+    url: studioUrl, action: "Review your order",
+  });
+
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -168,6 +195,7 @@ export async function sendPaymentRequestNotification({
 type LoginNotificationInput = {
   to: string;
   signedInAt: Date;
+  locale?: CustomerLocale;
   idempotencyKey: string;
 };
 
@@ -183,17 +211,23 @@ export async function sendLoginNotification({
   to,
   signedInAt,
   idempotencyKey,
+  locale,
 }: LoginNotificationInput): Promise<CustomerMessageNotificationResult> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.RESEND_FROM_EMAIL?.trim();
   if (!apiKey || !from) return { sent: false, reason: "not_configured" };
 
-  const when = new Intl.DateTimeFormat("ja-JP", {
+  const when = new Intl.DateTimeFormat(locale === "en" ? "en-US" : "ja-JP", {
     dateStyle: "long",
     timeStyle: "short",
     timeZone: "Asia/Tokyo",
   }).format(signedInAt);
 
+  if (locale === "en") return sendEnglishNotification({
+    apiKey, from, to, idempotencyKey,
+    subject: "WAN MEMORY | New sign-in",
+    message: `A sign-in to your WAN MEMORY account was recorded on ${when} (Japan time). If it wasn’t you, reset your password and contact support.`,
+  });
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -221,5 +255,36 @@ export async function sendLoginNotification({
     }),
   });
 
+  return response.ok ? { sent: true } : { sent: false, reason: "provider_error" };
+}
+
+async function sendEnglishNotification({
+  apiKey, from, to, subject, message, idempotencyKey, url, action,
+}: {
+  apiKey: string;
+  from: string;
+  to: string;
+  subject: string;
+  message: string;
+  idempotencyKey: string;
+  url?: string;
+  action?: string;
+}): Promise<CustomerMessageNotificationResult> {
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": idempotencyKey,
+    },
+    body: JSON.stringify({
+      from, to: [to], subject,
+      text: url ? `${message}\n\n${url}` : message,
+      html: `<div lang="en" style="font-family:sans-serif;max-width:560px;margin:auto;padding:24px">
+        <h1>${escapeHtml(subject)}</h1><p>${escapeHtml(message)}</p>
+        ${url && action ? `<p><a href="${escapeHtml(url)}">${escapeHtml(action)}</a></p>` : ""}
+      </div>`,
+    }),
+  });
   return response.ok ? { sent: true } : { sent: false, reason: "provider_error" };
 }

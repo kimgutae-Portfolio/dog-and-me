@@ -1,3 +1,4 @@
+import { customerLocale, customerPath } from "../../../lib/i18n/locale";
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { sendPaymentRequestNotification } from "../../../lib/email/messageNotification";
@@ -53,7 +54,7 @@ export async function POST(request: NextRequest) {
 
   const { data: order } = await userClient
     .from("orders")
-    .select("id,user_id,order_number,pet_name,quoted_price,payment_status,updated_at")
+    .select("id,user_id,order_number,pet_name,quoted_price,payment_status,updated_at,customer_locale")
     .eq("id", orderId)
     .maybeSingle();
   if (!order || order.payment_status !== "invoice_sent") {
@@ -66,9 +67,12 @@ export async function POST(request: NextRequest) {
   }
 
   const origin = (process.env.SITE_ORIGIN || DEFAULT_SITE_ORIGIN).replace(/\/+$/, "");
-  const studioUrl = `${origin}/studio?order=${encodeURIComponent(order.id)}#payment`;
+  const locale = customerLocale(order.customer_locale);
+  const studioPath = customerPath(locale, "/studio");
+  const studioUrl = `${origin}${studioPath}?order=${encodeURIComponent(order.id)}#payment`;
   const notification = await sendPaymentRequestNotification({
     to: customer.email,
+    locale,
     petName: order.pet_name,
     amount: order.quoted_price,
     studioUrl,

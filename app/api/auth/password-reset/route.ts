@@ -1,3 +1,4 @@
+import { customerLocale, customerPath } from "../../../lib/i18n/locale";
 import { createClient } from "@supabase/supabase-js";
 import { sendPasswordResetNotification } from "../../../lib/email/messageNotification";
 
@@ -6,6 +7,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as {
     email?: unknown;
+    locale?: unknown;
   } | null;
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   if (!emailPattern.test(email) || email.length > 254) {
@@ -20,7 +22,8 @@ export async function POST(request: Request) {
 
   const configuredOrigin = process.env.SITE_ORIGIN?.trim();
   const origin = configuredOrigin || new URL(request.url).origin;
-  const redirectTo = `${origin.replace(/\/$/, "")}/auth?mode=update-password&next=${encodeURIComponent("/studio")}`;
+  const locale = customerLocale(body?.locale);
+  const redirectTo = `${origin.replace(/\/$/, "")}/auth?mode=update-password${locale === "en" ? "&lang=en" : ""}&next=${encodeURIComponent(customerPath(locale, "/studio"))}`;
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -49,6 +52,7 @@ export async function POST(request: Request) {
 
   const sent = await sendPasswordResetNotification({
     to: email,
+    locale,
     recoveryUrl: data.properties.action_link,
     idempotencyKey: `password-reset-${data.user.id}-${crypto.randomUUID()}`,
   });

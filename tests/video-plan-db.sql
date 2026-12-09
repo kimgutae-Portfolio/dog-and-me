@@ -38,6 +38,7 @@ values
   ('00000000-0000-0000-0000-000000000007', 'video-only', 7800, 7800, 'concept_selected', 'invoice_sent');
 
 \i supabase/migrations/202612090001_video_plan_price_4980.sql
+\i supabase/migrations/202612090002_order_customer_locale.sql
 
 do $$
 begin
@@ -101,13 +102,13 @@ begin
     'select public.set_memory_order_plan(gen_random_uuid(),''video-only'')', 'authentication required');
   perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
   select order_id into v_full from public.create_memory_order(public.test_pricing_payload());
-  select order_id into v_video from public.create_memory_order(v_payload || '{"plan_id":"video-only","quoted_price":1,"price":1}');
+  select order_id into v_video from public.create_memory_order(v_payload || '{"plan_id":"video-only","quoted_price":1,"price":1,"customer_locale":"en"}');
   if not exists(select 1 from orders where id=v_full and quoted_price=12800 and regular_price=12800
-    and campaign_id is null and plan_id='memory-film'
+    and campaign_id is null and plan_id='memory-film' and customer_locale='ja'
     and terms_version='2026-08-23-revision-2-1-v1')
     or not public.order_has_current_consents(v_full) then raise exception 'Legacy full plan unsupported'; end if;
   if not exists(select 1 from orders where id=v_video and quoted_price=4980 and regular_price=4980
-    and plan_id='video-only' and terms_version='2026-11-19-video-plan-v1')
+    and plan_id='video-only' and customer_locale='en' and terms_version='2026-11-19-video-plan-v1')
     or not public.order_has_current_consents(v_video) then raise exception 'Video quote or consent incorrect'; end if;
   if exists(select 1 from line_sticker_deliveries where order_id=v_video)
     or not exists(select 1 from line_sticker_deliveries where order_id=v_full) then
@@ -128,6 +129,13 @@ begin
     or not public.order_has_current_consents(v_other) then raise exception 'Full new terms changed AI consent'; end if;
 
   perform public.save_memory_order_draft(v_video, v_payload);
+  if (select customer_locale from orders where id=v_video) <> 'en' then
+    raise exception 'Draft save without a locale changed the order language';
+  end if;
+  perform public.save_memory_order_draft(v_other, v_payload || '{"customer_locale":"en"}');
+  if (select customer_locale from orders where id=v_other) <> 'en' then
+    raise exception 'Draft language change was not saved';
+  end if;
   perform public.accept_order_consents(v_video,'2026-11-19-video-plan-v1','2026-07-27',
     '2026-08-23-revision-2-1-v1','2026-07-25-photo-people-v2','2026-07-25-people-policy-v2',true,true,true);
   perform public.test_expect_error(format('select public.accept_order_consents(%L::uuid,%L,%L,%L,%L,%L,true,true,true)',

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { EnglishCustomerView } from "../lib/i18n/CustomerLanguage";
 import { AuthPanel } from "./AuthPanel";
 
 export const metadata: Metadata = {
@@ -8,6 +9,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function AuthPage() {
-  return <Suspense fallback={<div className="wizard-loading">ログイン画面を準備しています…</div>}><AuthPanel /></Suspense>;
+export default async function AuthPage({ searchParams }: { searchParams: Promise<{ lang?: string; mode?: string }> }) {
+  const { lang, mode } = await searchParams;
+  const panel = <Suspense fallback={<div className="wizard-loading">{lang === "en" ? "Loading your account…" : "ログイン画面を準備しています…"}</div>}><AuthPanel initialMode={mode} /></Suspense>;
+  return lang === "en" ? <EnglishCustomerView>{panel}</EnglishCustomerView> : panel;
 }

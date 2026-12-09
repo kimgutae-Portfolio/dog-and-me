@@ -1,6 +1,35 @@
 "use client";
 
+import { useCustomerLanguage } from "../lib/i18n/CustomerLanguage";
 import { useEffect, useRef, useState } from "react";
+
+const photoGuideEnglish = {
+  "写真を選ぶ前に": "Before you choose photos",
+  "閉じる": "Close",
+  "愛犬だけが写った写真が、": "Photos showing only your dog",
+  "いちばんきれいに仕上がります。": "work best.",
+  "顔・体・毛色がよく見えるほど、その子らしさを活かして描けます。": "A clear view of the face, body and coat helps us keep your dog recognizable.",
+  "◎ 明るさ": "◎ Lighting",
+  "明るく、ピントが合っている": "Choose a bright, sharp photo.",
+  "◎ 見え方": "◎ Visibility",
+  "顔と体が隠れず、全体がよく見える": "Choose a clear view of the face and body.",
+  "迷ったら、愛犬だけが写った写真を1枚入れてください。": "When in doubt, choose one photo that shows only your dog.",
+  "人物と一緒の写真も、": "You may also send",
+  "お送りいただけます。": "a photo with people in it.",
+  "完成作品では人物を除き、愛犬だけの場面として背景を整えます。": "We remove people from the finished artwork and recreate the background around your dog.",
+  "○ 人物": "○ People",
+  "顔・体・服・影まで完成作品には描きません": "The artwork excludes faces, bodies, clothing and shadows.",
+  "△ ご注意": "△ Obstructions",
+  "背景が不自然になったり、愛犬が大きく隠れている場合は、その子らしさを十分に再現できないことがあります": "If much of your dog or the background is covered, the reconstruction may look imperfect.",
+  "あらかじめご了承ください。": "Keep this in mind when choosing a photo.",
+  "案内 2ページ": "Two-page photo guide",
+  "{}ページ目を表示": "Show page {}",
+  "あとで選ぶ": "Choose later",
+  "次へ": "Next",
+  "← 戻る": "← Back",
+  "確認して閉じる": "Done",
+  "写真を選ぶ": "Choose a photo",
+};
 
 const PHOTO_UPLOAD_GUIDE_STORAGE_KEY =
   "wan-memory:photo-upload-guide-seen:v1";
@@ -32,6 +61,7 @@ export function PhotoUploadGuideDialog({
   onContinue: () => void;
   reviewOnly?: boolean;
 }) {
+  const { t } = useCustomerLanguage(photoGuideEnglish);
   const [page, setPage] = useState(0);
   const touchStartX = useRef<number | null>(null);
 
@@ -73,8 +103,8 @@ export function PhotoUploadGuideDialog({
         role="dialog"
       >
         <header>
-          <span id="photo-upload-guide-title">写真を選ぶ前に</span>
-          <button type="button" aria-label="閉じる" onClick={closeDialog}>
+          <span id="photo-upload-guide-title">{t("写真を選ぶ前に")}</span>
+          <button type="button" aria-label={t("閉じる")} onClick={closeDialog}>
             ×
           </button>
         </header>
@@ -103,24 +133,24 @@ export function PhotoUploadGuideDialog({
             >
               <p className="eyebrow">FIRST PHOTO GUIDE · 1 / 2</p>
               <h2>
-                愛犬だけが写った写真が、
-                <br />いちばんきれいに仕上がります。
+                {t("愛犬だけが写った写真が、")}
+                <br />{t("いちばんきれいに仕上がります。")}
               </h2>
               <p>
-                顔・体・毛色がよく見えるほど、その子らしさを活かして描けます。
+                {t("顔・体・毛色がよく見えるほど、その子らしさを活かして描けます。")}
               </p>
               <ul className="photo-upload-guide-list">
                 <li>
-                  <strong>◎ 明るさ</strong>
-                  <span>明るく、ピントが合っている</span>
+                  <strong>{t("◎ 明るさ")}</strong>
+                  <span>{t("明るく、ピントが合っている")}</span>
                 </li>
                 <li>
-                  <strong>◎ 見え方</strong>
-                  <span>顔と体が隠れず、全体がよく見える</span>
+                  <strong>{t("◎ 見え方")}</strong>
+                  <span>{t("顔と体が隠れず、全体がよく見える")}</span>
                 </li>
               </ul>
               <aside>
-                迷ったら、愛犬だけが写った写真を1枚入れてください。
+                {t("迷ったら、愛犬だけが写った写真を1枚入れてください。")}
               </aside>
             </section>
             <section
@@ -128,30 +158,30 @@ export function PhotoUploadGuideDialog({
               className="photo-upload-guide-slide"
             >
               <p className="eyebrow">FIRST PHOTO GUIDE · 2 / 2</p>
-              <h2>人物と一緒の写真も、<br />お送りいただけます。</h2>
+              <h2>{t("人物と一緒の写真も、")}<br />{t("お送りいただけます。")}</h2>
               <p>
-                完成作品では人物を除き、愛犬だけの場面として背景を整えます。
+                {t("完成作品では人物を除き、愛犬だけの場面として背景を整えます。")}
               </p>
               <ul className="photo-upload-guide-list">
                 <li>
-                  <strong>○ 人物</strong>
-                  <span>顔・体・服・影まで完成作品には描きません</span>
+                  <strong>{t("○ 人物")}</strong>
+                  <span>{t("顔・体・服・影まで完成作品には描きません")}</span>
                 </li>
                 <li>
-                  <strong>△ ご注意</strong>
+                  <strong>{t("△ ご注意")}</strong>
                   <span>
-                    背景が不自然になったり、愛犬が大きく隠れている場合は、その子らしさを十分に再現できないことがあります
+                    {t("背景が不自然になったり、愛犬が大きく隠れている場合は、その子らしさを十分に再現できないことがあります")}
                   </span>
                 </li>
               </ul>
-              <aside>あらかじめご了承ください。</aside>
+              <aside>{t("あらかじめご了承ください。")}</aside>
             </section>
           </div>
         </div>
-        <div className="photo-upload-guide-pagination" aria-label="案内 2ページ">
+        <div className="photo-upload-guide-pagination" aria-label={t("案内 2ページ")}>
           {[0, 1].map((index) => (
             <button
-              aria-label={`${index + 1}ページ目を表示`}
+              aria-label={t("{}ページ目を表示", index + 1)}
               aria-pressed={page === index}
               className={page === index ? "active" : ""}
               key={index}
@@ -164,19 +194,19 @@ export function PhotoUploadGuideDialog({
           {page === 0 ? (
             <>
               <button className="button button-outline" type="button" onClick={closeDialog}>
-                あとで選ぶ
+                {t("あとで選ぶ")}
               </button>
               <button className="button button-primary" type="button" onClick={() => setPage(1)} autoFocus>
-                次へ
+                {t("次へ")}
               </button>
             </>
           ) : (
             <>
               <button className="button button-outline" type="button" onClick={() => setPage(0)}>
-                ← 戻る
+                {t("← 戻る")}
               </button>
               <button className="button button-primary" type="button" onClick={continueToPhotos}>
-                {reviewOnly ? "確認して閉じる" : "写真を選ぶ"}
+                {t(reviewOnly ? "確認して閉じる" : "写真を選ぶ")}
               </button>
             </>
           )}

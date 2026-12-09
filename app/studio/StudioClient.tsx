@@ -2,6 +2,10 @@
 
 /* eslint-disable @next/next/no-img-element */
 
+import { customerPlanName, type CustomerLocale } from "../lib/i18n/locale";
+import { CustomerLanguageLink } from "../components/CustomerLanguageLink";
+import { useCustomerLanguage } from "../lib/i18n/CustomerLanguage";
+import { studioEnglish } from "../lib/i18n/studio";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -70,17 +74,17 @@ const statusStep: Record<MemoryOrder["status"], number> = {
   cancelled: 0,
 };
 
-function formatDate(value: string | null) {
+function formatDate(value: string | null, locale: CustomerLocale) {
   return value
-    ? new Intl.DateTimeFormat("ja-JP", { dateStyle: "medium" }).format(
+    ? new Intl.DateTimeFormat(locale === "en" ? "en-US" : "ja-JP", { dateStyle: "medium" }).format(
         new Date(value),
       )
     : "確認後にご案内";
 }
 
-function formatDateTime(value: string | null) {
+function formatDateTime(value: string | null, locale: CustomerLocale) {
   return value
-    ? new Intl.DateTimeFormat("ja-JP", {
+    ? new Intl.DateTimeFormat(locale === "en" ? "en-US" : "ja-JP", {
         dateStyle: "medium",
         timeStyle: "short",
       }).format(new Date(value))
@@ -88,6 +92,7 @@ function formatDateTime(value: string | null) {
 }
 
 export function StudioClient() {
+  const { t, locale, path } = useCustomerLanguage(studioEnglish);
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, profile, loading: authLoading, signOut } = useAuth();
@@ -158,8 +163,8 @@ export function StudioClient() {
   const paymentResult = searchParams.get("payment");
 
   useEffect(() => {
-    if (!authLoading && !user) router.replace("/auth?next=/studio");
-  }, [authLoading, router, user]);
+    if (!authLoading && !user) router.replace(path(`/auth?${new URLSearchParams({ next: path("/studio") })}`));
+  }, [authLoading, path, router, user]);
 
   useEffect(() => {
     if (!profileMenuOpen) return;
@@ -190,7 +195,7 @@ export function StudioClient() {
       .select("*")
       .order("created_at", { ascending: false });
     if (ordersError) {
-      setError("制作室の情報を読み込めませんでした。");
+      setError(t("制作室の情報を読み込めませんでした。"));
       if (!silent) setLoading(false);
       return;
     }
@@ -636,12 +641,12 @@ export function StudioClient() {
             : {
                 title:
                   order.status === "revision_requested"
-                    ? "修正内容を反映しています"
-                    : "完成前の映像を確認",
+                    ? t("修正内容を反映しています")
+                    : t("完成前の映像を確認"),
                 copy:
                   order.status === "revision_requested"
-                    ? "修正版の公開まで、現在の映像を確認できます。"
-                    : "映像を見て、修正を依頼するか、この映像で確定してください。",
+                    ? t("修正版の公開まで、現在の映像を確認できます。")
+                    : t("映像を見て、修正を依頼するか、この映像で確定してください。"),
                 href: "#review-video",
                 label: "確認映像を見る",
               }
@@ -691,7 +696,7 @@ export function StudioClient() {
       { p_order_id: order.id, p_slot: slot },
     );
     if (selectError) {
-      setError("物語案を送信できませんでした。もう一度お試しください。");
+      setError(t("物語案を送信できませんでした。もう一度お試しください。"));
       setConfirmingConcept(false);
       return;
     }
@@ -765,11 +770,11 @@ export function StudioClient() {
         },
       );
       if (linkError) throw linkError;
-      setNotice(`「${memory.title}」に写真を${files.length}枚追加しました。`);
+      setNotice(t("「{}」に写真を{}枚追加しました。", memory.title, files.length));
       await Promise.all([loadDetails(order.id), loadOrders()]);
     } catch (caught) {
       console.error(caught);
-      setError("写真を追加できませんでした。形式と通信状態をご確認ください。");
+      setError(t("写真を追加できませんでした。形式と通信状態をご確認ください。"));
     } finally {
       setUploading(false);
       event.target.value = "";
@@ -786,10 +791,10 @@ export function StudioClient() {
           (b.memory_photo_sort_order ?? 99),
       );
     if (memoryPhotos.length <= 1) {
-      setError("各物語には写真が1枚必要です。別の写真を追加してから削除してください。");
+      setError(t("各物語には写真が1枚必要です。別の写真を追加してから削除してください。"));
       return;
     }
-    if (!window.confirm(`「${memory.title}」からこの写真を削除しますか？`))
+    if (!window.confirm(t("「{}」からこの写真を削除しますか？", memory.title)))
       return;
 
     const remainingIds = memoryPhotos
@@ -817,11 +822,11 @@ export function StudioClient() {
         .delete()
         .eq("id", asset.id);
       if (assetError) throw assetError;
-      setNotice(`「${memory.title}」の写真を削除しました。`);
+      setNotice(t("「{}」の写真を削除しました。", memory.title));
       await Promise.all([loadDetails(order.id), loadOrders()]);
     } catch (caught) {
       console.error(caught);
-      setError("写真を削除できませんでした。もう一度お試しください。");
+      setError(t("写真を削除できませんでした。もう一度お試しください。"));
     } finally {
       setDeletingPhotoId(null);
     }
@@ -839,7 +844,7 @@ export function StudioClient() {
     const location = String(form.get("location") ?? "").trim();
     const description = String(form.get("description") ?? "").trim();
     if (!title || !description) {
-      setError("思い出のタイトルと内容を入力してください。");
+      setError(t("思い出のタイトルと内容を入力してください。"));
       return;
     }
     setSavingMemoryId(memory.id);
@@ -872,14 +877,14 @@ export function StudioClient() {
           ),
         );
       applySavedMemory();
-      setNotice(`「${title}」の文章を保存しました。担当者が変更内容を確認します。`);
+      setNotice(t("「{}」の文章を保存しました。担当者が変更内容を確認します。", title));
       await Promise.all([loadDetails(order.id), loadOrders()]);
       // Keep the confirmed values visible even if a just-started detail fetch
       // briefly returns its pre-update snapshot.
       applySavedMemory();
     } catch (caught) {
       console.error(caught);
-      setError("物語の文章を保存できませんでした。もう一度お試しください。");
+      setError(t("物語の文章を保存できませんでした。もう一度お試しください。"));
     } finally {
       setSavingMemoryId(null);
     }
@@ -940,7 +945,7 @@ export function StudioClient() {
           setError(
             uploadFailure instanceof Error
               ? uploadFailure.message
-              : "写真を送信できませんでした。",
+              : t("写真を送信できませんでした。"),
           );
           return false;
         }
@@ -961,7 +966,7 @@ export function StudioClient() {
         setMessages((current) =>
           current.filter((message) => message.id !== optimisticId),
         );
-        setError("メッセージを送信できませんでした。");
+        setError(t("メッセージを送信できませんでした。"));
         return false;
       }
       if (insertedMessage) {
@@ -978,7 +983,7 @@ export function StudioClient() {
               );
         });
       }
-      setNotice("担当者へメッセージを送りました。");
+      setNotice(t("担当者へメッセージを送りました。"));
       // Notification and refresh are deliberately best-effort: neither can
       // make a successfully inserted message look like a failed send.
       void notifyAdminFromCustomer(order.id, "customer_message", `${Date.now()}`);
@@ -989,7 +994,7 @@ export function StudioClient() {
       setMessages((current) =>
         current.filter((message) => message.id !== optimisticId),
       );
-      setError("メッセージを送信できませんでした。通信状態をご確認ください。");
+      setError(t("メッセージを送信できませんでした。通信状態をご確認ください。"));
       return false;
     } finally {
       if (optimisticAttachmentUrl) URL.revokeObjectURL(optimisticAttachmentUrl);
@@ -1019,19 +1024,19 @@ export function StudioClient() {
     if (revisionError) {
       setError(
         revisionError.message.includes("revision scene limit reached")
-          ? "選択した場面数が、残りの映像修正枠を超えています。"
+          ? t("選択した場面数が、残りの映像修正枠を超えています。")
           : revisionError.message.includes("previous revision is still open")
-            ? "前回の修正対応が完了するまでお待ちください。"
+            ? t("前回の修正対応が完了するまでお待ちください。")
             : revisionError.message.includes("revision scenes required")
-              ? "修正する場面を選んでください。"
-            : "修正依頼を送信できませんでした。",
+              ? t("修正する場面を選んでください。")
+            : t("修正依頼を送信できませんでした。"),
       );
       return;
     }
     const requestedSceneCount = revisionMemoryIds.length;
     setRevisionBody("");
     setRevisionMemoryIds([]);
-    setNotice(`映像${requestedSceneCount}場面の修正依頼を受け付けました。`);
+    setNotice(t("映像{}場面の修正依頼を受け付けました。", requestedSceneCount));
     await notifyAdminFromCustomer(order.id, "customer_revision", `${Date.now()}`);
     await Promise.all([loadOrders(), loadDetails(order.id)]);
   };
@@ -1062,13 +1067,13 @@ export function StudioClient() {
       },
     );
     if (consentError)
-      setError("同意内容を記録できませんでした。もう一度お試しください。");
+      setError(t("同意内容を記録できませんでした。もう一度お試しください。"));
     else {
       setConsentTermsChecked(false);
       setConsentPhotoRightsChecked(false);
       setConsentAiChecked(false);
       setNotice(
-        "写真・人物の取り扱いと外部サービス利用への同意を記録しました。",
+        t("写真・人物の取り扱いと外部サービス利用への同意を記録しました。"),
       );
       await loadOrders();
     }
@@ -1080,7 +1085,7 @@ export function StudioClient() {
     autoRedirect = true,
   ): Promise<string | null> => {
     if (!APPLICATIONS_OPEN) {
-      setError("現在、お支払い受付は準備中です。受付開始までお待ちください。");
+      setError(t("現在、お支払い受付は準備中です。受付開始までお待ちください。"));
       return null;
     }
     if (
@@ -1102,7 +1107,7 @@ export function StudioClient() {
       const accessToken = sessionData.session?.access_token;
       if (!accessToken) {
         setError(
-          "ログイン情報を確認できませんでした。もう一度ログインしてください。",
+          t("ログイン情報を確認できませんでした。もう一度ログインしてください。"),
         );
         return null;
       }
@@ -1112,7 +1117,7 @@ export function StudioClient() {
           Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ orderId: order.id }),
+        body: JSON.stringify({ orderId: order.id, locale }),
       });
       const result = (await response.json().catch(() => ({}))) as {
         url?: string;
@@ -1122,11 +1127,11 @@ export function StudioClient() {
       };
       if (result.paid) {
         await loadOrders();
-        setNotice("お支払いは確認済みです。");
+        setNotice(t("お支払いは確認済みです。"));
         return null;
       }
       if (result.processing) {
-        setNotice("入金結果を確認しています。数秒後に自動で反映されます。");
+        setNotice(t("入金結果を確認しています。数秒後に自動で反映されます。"));
         window.setTimeout(() => void loadOrders(), 3000);
         return null;
       }
@@ -1134,18 +1139,18 @@ export function StudioClient() {
         if (profile?.role !== "admin") trackEvent("checkout_error", { error_code: response.status >= 500 ? "server_error" : "checkout_unavailable" });
         setError(
           result.error === "applications_paused"
-            ? "現在、お支払い受付は準備中です。受付開始までお待ちください。"
+            ? t("現在、お支払い受付は準備中です。受付開始までお待ちください。")
             : result.error === "consent_required"
-            ? "上の同意内容を注文へ記録してから、お支払いへお進みください。"
+            ? t("上の同意内容を注文へ記録してから、お支払いへお進みください。")
             : result.error === "order_not_found"
-              ? "この注文を現在のアカウントで確認できませんでした。お申し込み時のアカウントでログインしているかご確認ください。"
+              ? t("この注文を現在のアカウントで確認できませんでした。お申し込み時のアカウントでログインしているかご確認ください。")
               : result.error === "order_lookup_failed"
-                ? "注文情報を確認できませんでした。時間をおいてもう一度お試しください。"
+                ? t("注文情報を確認できませんでした。時間をおいてもう一度お試しください。")
                 : result.error === "checkout_storage_unavailable"
-                  ? "決済情報を準備できませんでした。担当者へお問い合わせください。"
+                  ? t("決済情報を準備できませんでした。担当者へお問い合わせください。")
                   : result.error === "checkout_is_being_prepared"
-                    ? "決済画面を準備しています。数秒待ってから、もう一度お試しください。"
-                    : "決済画面を開けませんでした。時間をおいてもう一度お試しください。",
+                    ? t("決済画面を準備しています。数秒待ってから、もう一度お試しください。")
+                    : t("決済画面を開けませんでした。時間をおいてもう一度お試しください。"),
         );
         return null;
       }
@@ -1155,7 +1160,7 @@ export function StudioClient() {
       return result.url;
     } catch {
       if (profile?.role !== "admin") trackEvent("checkout_error", { error_code: "network_error" });
-      setError("決済画面を開けませんでした。通信状態をご確認のうえ、もう一度お試しください。");
+      setError(t("決済画面を開けませんでした。通信状態をご確認のうえ、もう一度お試しください。"));
       return null;
     } finally {
       setStartingPayment(false);
@@ -1194,16 +1199,16 @@ export function StudioClient() {
     if (!response?.ok || !result.approved) {
       setError(
         result.error === "open_revision"
-          ? "対応中の修正依頼があります。反映完了後に確定してください。"
+          ? t("対応中の修正依頼があります。反映完了後に確定してください。")
           : result.error === "payment_required"
-            ? "入金確認が完了していません。担当者へご確認ください。"
+            ? t("入金確認が完了していません。担当者へご確認ください。")
             : result.error === "consent_required"
-              ? "現在版への同意記録が必要です。内容をご確認ください。"
-            : "映像を確定できませんでした。もう一度お試しください。",
+              ? t("現在版への同意記録が必要です。内容をご確認ください。")
+            : t("映像を確定できませんでした。もう一度お試しください。"),
       );
     } else {
       setApprovalChecked(false);
-      setNotice("この映像で確定しました。担当者が最終納品の準備を進めます。");
+      setNotice(t("この映像で確定しました。担当者が最終納品の準備を進めます。"));
       await Promise.all([loadOrders(), loadDetails(order.id)]);
     }
     setApprovingReview(false);
@@ -1227,15 +1232,15 @@ export function StudioClient() {
     if (approvalError) {
       setError(
         approvalError.message.includes("open stills change")
-          ? "調整のご希望をお預かりしています。新しい絵本ページが公開されるまでお待ちください。"
+          ? t("調整のご希望をお預かりしています。新しい絵本ページが公開されるまでお待ちください。")
           : approvalError.message.includes("payment")
-            ? "入金確認が完了していません。担当者へご確認ください。"
-            : "絵本ページを確定できませんでした。もう一度お試しください。",
+            ? t("入金確認が完了していません。担当者へご確認ください。")
+            : t("絵本ページを確定できませんでした。もう一度お試しください。"),
       );
     } else {
       setStillsApprovalChecked(false);
       setNotice(
-        "絵本ページと文章を確定しました。この内容で動画制作を開始します。",
+        t("絵本ページと文章を確定しました。この内容で動画制作を開始します。"),
       );
       await notifyAdminFromCustomer(order.id, "stills_approved", `${Date.now()}`);
       await Promise.all([loadOrders(), loadDetails(order.id)]);
@@ -1269,19 +1274,19 @@ export function StudioClient() {
     if (changeError) {
       setError(
         changeError.message.includes("previous stills change")
-          ? "前回の調整内容を反映しています。新しい絵本ページが届くまでお待ちください。"
+          ? t("前回の調整内容を反映しています。新しい絵本ページが届くまでお待ちください。")
           : changeError.message.includes("stills revision scene limit reached")
-            ? "選択した場面数が、残りの絵本ページ修正枠を超えています。"
+            ? t("選択した場面数が、残りの絵本ページ修正枠を超えています。")
             : changeError.message.includes("stills revision scenes required")
-              ? "修正する絵本ページを選んでください。"
-            : "調整のご希望を送信できませんでした。もう一度お試しください。",
+              ? t("修正する絵本ページを選んでください。")
+            : t("調整のご希望を送信できませんでした。もう一度お試しください。"),
       );
     } else {
       const requestedSceneCount = stillsChangeMemoryIds.length;
       setStillsChangeBody("");
       setStillsChangeMemoryIds([]);
       setNotice(
-        `絵本ページ${requestedSceneCount}場面の調整希望をお送りしました。`,
+        t("絵本ページ{}場面の調整希望をお送りしました。", requestedSceneCount),
       );
       await notifyAdminFromCustomer(order.id, "stills_change_requested", `${Date.now()}`);
       await Promise.all([loadOrders(), loadDetails(order.id)]);
@@ -1290,12 +1295,12 @@ export function StudioClient() {
   };
 
   if (authLoading || loading || !user)
-    return <div className="wizard-loading">制作室を準備しています…</div>;
+    return <div className="wizard-loading">{t("制作室を準備しています…")}</div>;
 
   return (
     <main className="studio-page">
       <header className="studio-header">
-        <Link className="brand" href="/">
+        <Link className="brand" href={path("/")}>
           <span className="brand-mark" aria-hidden="true">
             WM
           </span>
@@ -1304,23 +1309,22 @@ export function StudioClient() {
           </span>
         </Link>
         <nav>
-          <Link href="/">ホーム</Link>
-          {!readOnlyPreview && <Link href="/story">新しい相談</Link>}
-          {profile?.role === "admin" && <Link href="/admin">運営管理</Link>}
+        <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} className="customer-language-link" />
+          <Link href={path("/")}>{t("ホーム")}</Link>
+          {!readOnlyPreview && <Link href={path("/story")}>{t("新しい相談")}</Link>}
+          {profile?.role === "admin" && <Link href="/admin">{t("運営管理")}</Link>}
           <button
             type="button"
             onClick={async () => {
               await signOut();
-              router.push("/");
+              router.push(path("/"));
             }}
-          >
-            ログアウト
-          </button>
+          >{t("ログアウト")}</button>
           <div className="studio-profile-menu" ref={profileMenuRef}>
             <button
               className="avatar"
               type="button"
-              aria-label="プロフィールメニューを開く"
+              aria-label={t("プロフィールメニューを開く")}
               aria-haspopup="menu"
               aria-expanded={profileMenuOpen}
               onClick={() => setProfileMenuOpen((current) => !current)}
@@ -1344,10 +1348,8 @@ export function StudioClient() {
         <div className="received-banner">
           <span aria-hidden="true">✓</span>
           <div>
-            <strong>ご相談と写真を受け付けました。</strong>
-            <p>
-              送信は完了しました。担当者が写真とお話を確認し、2つの物語案をご用意します。準備ができると、この制作室で次のステップへ進めます。
-            </p>
+            <strong>{t("ご相談と写真を受け付けました。")}</strong>
+            <p>{t("送信は完了しました。担当者が写真とお話を確認し、2つの物語案をご用意します。準備ができると、この制作室で次のステップへ進めます。")}</p>
           </div>
         </div>
       )}
@@ -1375,18 +1377,15 @@ export function StudioClient() {
             <p className="eyebrow">
               SELECTION RECEIVED · PROPOSAL {conceptReceipt.slot}
             </p>
-            <h2 id="concept-receipt-title">物語案をお預かりしました。</h2>
+            <h2 id="concept-receipt-title">{t("物語案をお預かりしました。")}</h2>
             <p id="concept-receipt-copy">
-              「{conceptReceipt.title}」で制作希望を送信しました。
-              {conceptReceipt.checkoutUrl
-                ? "次に、制作を始めるためのお支払いへお進みください。"
-                : "お支払いは不要です。担当者が内容を確認し、そのまま制作を進めます。"}
+              「{conceptReceipt.title}{t("」で制作希望を送信しました。")}{conceptReceipt.checkoutUrl
+                ? t("次に、制作を始めるためのお支払いへお進みください。")
+                : t("お支払いは不要です。担当者が内容を確認し、そのまま制作を進めます。")}
             </p>
             <aside>
-              <strong>制作が始まる前なら変更できます</strong>
-              <span>
-                制作室が「絵本ページ制作」へ進む前は、もう一方の案を選んで再送信できます。
-              </span>
+              <strong>{t("制作が始まる前なら変更できます")}</strong>
+              <span>{t("制作室が「絵本ページ制作」へ進む前は、もう一方の案を選んで再送信できます。")}</span>
             </aside>
             {conceptReceipt.checkoutUrl ? (
               <>
@@ -1399,16 +1398,12 @@ export function StudioClient() {
                       trackCommerceEvent("begin_checkout", storybookCommerce(order.quoted_price)));
                     window.location.assign(conceptReceipt.checkoutUrl as string);
                   }}
-                >
-                  お支払いへ進む →
-                </button>
+                >{t("お支払いへ進む →")}</button>
                 <button
                   className="auth-text-button"
                   type="button"
                   onClick={() => setConceptReceipt(null)}
-                >
-                  あとで支払う（制作室に戻る）
-                </button>
+                >{t("あとで支払う（制作室に戻る）")}</button>
               </>
             ) : (
               <button
@@ -1416,9 +1411,7 @@ export function StudioClient() {
                 className="button button-primary"
                 type="button"
                 onClick={() => setConceptReceipt(null)}
-              >
-                制作室に戻る →
-              </button>
+              >{t("制作室に戻る →")}</button>
             )}
           </section>
         </div>
@@ -1431,7 +1424,7 @@ export function StudioClient() {
           </div>
           {orders.length > 1 && (
             <label>
-              <span>制作中の動く絵本</span>
+              <span>{t("制作中の動く絵本")}</span>
               <select
                 value={selectedOrderId}
                 onChange={(event) => {
@@ -1459,20 +1452,16 @@ export function StudioClient() {
 
         {readOnlyPreview && !canManageDeliveredWebsite && (
           <aside className="studio-preview-banner" role="status">
-            <strong>運営用・顧客画面プレビュー</strong>
-            <span>
-              閲覧専用です。物語案の選択、写真追加、メッセージ、修正、承認、共有設定は操作できません。
-            </span>
-            <Link href="/admin">運営管理へ戻る</Link>
+            <strong>{t("運営用・顧客画面プレビュー")}</strong>
+            <span>{t("閲覧専用です。物語案の選択、写真追加、メッセージ、修正、承認、共有設定は操作できません。")}</span>
+            <Link href="/admin">{t("運営管理へ戻る")}</Link>
           </aside>
         )}
         {canManageDeliveredWebsite && (
           <aside className="studio-preview-banner studio-website-management-banner" role="status">
-            <strong>運営用・完成ホームページ管理</strong>
-            <span>
-              URL、掲載写真、写真のひとこと、表示順を運営者として更新できます。変更は公開ホームページへ反映されます。
-            </span>
-            <Link href="/admin">運営管理へ戻る</Link>
+            <strong>{t("運営用・完成ホームページ管理")}</strong>
+            <span>{t("URL、掲載写真、写真のひとこと、表示順を運営者として更新できます。変更は公開ホームページへ反映されます。")}</span>
+            <Link href="/admin">{t("運営管理へ戻る")}</Link>
           </aside>
         )}
         {error && (
@@ -1494,53 +1483,42 @@ export function StudioClient() {
             <p className="eyebrow">YOUR STORYBOOK STUDIO</p>
             <h1>
               {profile?.primary_pet_name
-                ? `${profile.primary_pet_name}ちゃんの思い出を`
-                : "最初の思い出を"}
-              <br />
-              聞かせてください。
-            </h1>
-            <p>
-              お申し込み後、写真の追加から動く絵本のお届けまで、この制作室でご案内します。
-            </p>
-            <Link className="button button-primary" href="/story">
-              思い出づくりを始める →
-            </Link>
+                ? t("{}ちゃんの思い出を", profile.primary_pet_name)
+                : t("最初の思い出を")}
+              <br />{t("聞かせてください。")}</h1>
+            <p>{t("お申し込み後、写真の追加から動く絵本のお届けまで、この制作室でご案内します。")}</p>
+            <Link className="button button-primary" href={path("/story")}>{t("思い出づくりを始める →")}</Link>
           </section>
         ) : (
           <>
             <div className="studio-top">
               <div>
                 <p className="eyebrow">YOUR STORYBOOK STUDIO</p>
-                <h1>{order.pet_name}ちゃんの制作室</h1>
-                <p>写真の追加から完成まで、ひとつずつ進めます。</p>
+                <h1>{order.pet_name}{t("ちゃんの制作室")}</h1>
+                <p>{t("写真の追加から完成まで、ひとつずつ進めます。")}</p>
                 <small className="studio-plan-summary">
-                  {plan.name}{" · "}
-                  5つの物語を各5秒で制作 · 完成約40秒 · 絵本
-                  {order.stills_revision_limit}場面・映像
-                  {order.revision_limit}場面まで修正
-                  {plan.includesLineStickers && " · LINEスタンプ8種類つき"}
+                  {customerPlanName(plan, locale)}{" · "}{t("5つの物語を各5秒で制作 · 完成約40秒 · 絵本")}{order.stills_revision_limit}{t("場面・映像")}{order.revision_limit}{t("場面まで修正")}{plan.includesLineStickers && t(" · LINEスタンプ8種類つき")}
                 </small>
               </div>
               <div className="order-meta">
                 <span>ORDER</span>
                 <strong>{order.order_number}</strong>
-                <small>受付 {formatDate(order.created_at)}</small>
+                <small>{t("受付 ")}{formatDate(order.created_at, locale)}</small>
                 <small>
                   {order.quoted_price === 0
-                    ? "料金 無料"
-                    : `料金 ¥${new Intl.NumberFormat("ja-JP").format(order.quoted_price)}（税込）`}
+                    ? t("料金 無料")
+                    : t("料金 ¥{}（税込）", new Intl.NumberFormat("ja-JP").format(order.quoted_price))}
                 </small>
-                <small>
-                  お支払い{" "}
+                <small>{t("お支払い")}{" "}
                   {order.quoted_price === 0 && order.payment_status === "paid"
-                    ? "お支払いは不要です"
+                    ? t("お支払いは不要です")
                     : order.payment_status === "paid"
-                      ? "入金確認済み"
+                      ? t("入金確認済み")
                       : order.payment_status === "invoice_sent"
-                        ? "ご案内済み"
+                        ? t("ご案内済み")
                         : order.payment_status === "refunded"
-                          ? "返金済み"
-                          : "内容確認後にご案内"}
+                          ? t("返金済み")
+                          : t("内容確認後にご案内")}
                 </small>
               </div>
             </div>
@@ -1548,32 +1526,30 @@ export function StudioClient() {
             {(order.status !== "delivered" || deliveredTab === "materials") && (
             <section className="studio-status">
               <div className="status-copy">
-                <span className="status-badge">
-                  現在のステップ {currentStep + 1} / {journeySteps.length}
+                <span className="status-badge">{t("現在のステップ ")}{currentStep + 1} / {journeySteps.length}
                 </span>
-                <h2>{ORDER_STATUS_LABELS[order.status]}</h2>
+                <h2>{t(ORDER_STATUS_LABELS[order.status])}</h2>
                 <p>
                   {order.status === "delivered"
-                    ? "完成した動く絵本をいつでもこちらでご覧いただけます。"
+                    ? t("完成した動く絵本をいつでもこちらでご覧いただけます。")
                     : waitingForConcepts
                       ? order.photo_analysis_status === "approved"
-                        ? "写真とお話の確認が完了しました。担当者が2つの物語案を準備しています。ご提案が届くと、次のステップへ進めます。"
-                        : "写真とお話の送信は完了しています。担当者が内容を確認し、2つの物語案をご用意します。ご提案が届くと、次の「物語案を選ぶ」ステップが開きます。"
+                        ? t("写真とお話の確認が完了しました。担当者が2つの物語案を準備しています。ご提案が届くと、次のステップへ進めます。")
+                        : t("写真とお話の送信は完了しています。担当者が内容を確認し、2つの物語案をご用意します。ご提案が届くと、次の「物語案を選ぶ」ステップが開きます。")
                     : order.status === "concepts_ready"
-                      ? "お預かりした5つの物語をつなぐ2案から、心に近い1案を選んでください。"
+                      ? t("お預かりした5つの物語をつなぐ2案から、心に近い1案を選んでください。")
                       : order.status === "stills_review"
-                        ? "動画にする前の絵本ページと物語文をご用意しました。内容をご確認ください。"
-                        : "進行が変わると、この制作室でお知らせします。写真の追加や削除は、担当者の素材確認が終わる前まで行えます。"}
+                        ? t("動画にする前の絵本ページと物語文をご用意しました。内容をご確認ください。")
+                        : t("進行が変わると、この制作室でお知らせします。写真の追加や削除は、担当者の素材確認が終わる前まで行えます。")}
                 </p>
                 {waitingForConcepts && (
-                  <aside className="studio-review-waiting" aria-label="送信後の流れ">
-                    <strong>{consentCurrent && order.payment_status !== "invoice_sent" ? "今は追加の操作は必要ありません。" : "必要なお手続きは、この画面の案内をご確認ください。"}</strong>
-                    <span>送信完了 → 担当者の確認・物語案の準備 → 物語案を選ぶ</span>
-                    <small>ご確認いただきたいことがある場合は、担当者からメッセージでご連絡します。</small>
+                  <aside className="studio-review-waiting" aria-label={t("送信後の流れ")}>
+                    <strong>{consentCurrent && order.payment_status !== "invoice_sent" ? t("今は追加の操作は必要ありません。") : t("必要なお手続きは、この画面の案内をご確認ください。")}</strong>
+                    <span>{t("送信完了 → 担当者の確認・物語案の準備 → 物語案を選ぶ")}</span>
+                    <small>{t("ご確認いただきたいことがある場合は、担当者からメッセージでご連絡します。")}</small>
                   </aside>
                 )}
-                <span className="estimate">
-                  予定完成日：{formatDate(order.due_date)}
+                <span className="estimate">{t("予定完成日：")}{t(formatDate(order.due_date, locale))}
                 </span>
               </div>
               <div className="status-visual" aria-hidden="true">
@@ -1588,7 +1564,7 @@ export function StudioClient() {
             )}
 
             {order.status === "delivered" && (
-              <nav className="delivered-studio-tabs" role="tablist" aria-label="完成後の制作室">
+              <nav className="delivered-studio-tabs" role="tablist" aria-label={t("完成後の制作室")}>
                 <button
                   type="button"
                   role="tab"
@@ -1596,7 +1572,7 @@ export function StudioClient() {
                   onClick={() => setDeliveredTab("delivery")}
                 >
                   <small>{plan.includesWebsite ? "DELIVERY & WEBSITE" : "COMPLETE FILM"}</small>
-                  <strong>{plan.includesWebsite ? "お届け・ホームページ" : "完成映像"}</strong>
+                  <strong>{plan.includesWebsite ? t("お届け・ホームページ") : t("完成映像")}</strong>
                 </button>
                 {plan.includesWebsite && (
                 <button
@@ -1606,7 +1582,7 @@ export function StudioClient() {
                   onClick={() => setDeliveredTab("film")}
                 >
                   <small>COMPLETE FILM</small>
-                  <strong>完成映像</strong>
+                  <strong>{t("完成映像")}</strong>
                 </button>
                 )}
                 {plan.includesIllustrations && (
@@ -1617,7 +1593,7 @@ export function StudioClient() {
                   onClick={() => setDeliveredTab("stills")}
                 >
                   <small>STORYBOOK PAGES</small>
-                  <strong>絵本ページ</strong>
+                  <strong>{t("絵本ページ")}</strong>
                 </button>
                 )}
                 <button
@@ -1627,7 +1603,7 @@ export function StudioClient() {
                   onClick={() => setDeliveredTab("materials")}
                 >
                   <small>PRODUCTION RECORD</small>
-                  <strong>物語案・制作素材</strong>
+                  <strong>{t("物語案・制作素材")}</strong>
                 </button>
               </nav>
             )}
@@ -1649,18 +1625,14 @@ export function StudioClient() {
                 <aside className="studio-consent-renewal" id="consent-renewal">
                   <div>
                     <p className="eyebrow">CONSENT RECORD</p>
-                    <h2>現在の同意内容を確認する</h2>
-                    <p>
-                      制作を続けるため、下の3項目をご確認ください。すべてにチェックして、最後のボタンを押すと注文へ記録されます。
-                    </p>
+                    <h2>{t("現在の同意内容を確認する")}</h2>
+                    <p>{t("制作を続けるため、下の3項目をご確認ください。すべてにチェックして、最後のボタンを押すと注文へ記録されます。")}</p>
                   </div>
                   {canOperateOrder ? (
                     <>
                       <aside className="studio-people-policy-note">
-                        <strong>人物が写っている写真について</strong>
-                        <span>
-                          完成作品から人物をすべて除き、愛犬だけの自然な場面として背景を再構成します。
-                        </span>
+                        <strong>{t("人物が写っている写真について")}</strong>
+                        <span>{t("完成作品から人物をすべて除き、愛犬だけの自然な場面として背景を再構成します。")}</span>
                       </aside>
                       <label>
                         <input
@@ -1671,15 +1643,10 @@ export function StudioClient() {
                           }
                         />
                         <span>
-                          <Link href="/terms" target="_blank">
-                            利用規約
-                          </Link>
+                          <Link href={path("/terms")} target="_blank">{t("利用規約")}</Link>
                           （{CONSENT_VERSIONS.terms}）・
-                          <Link href="/privacy" target="_blank">
-                            プライバシーポリシー
-                          </Link>
-                          （{CONSENT_VERSIONS.privacy}）を確認し、同意します。
-                        </span>
+                          <Link href={path("/privacy")} target="_blank">{t("プライバシーポリシー")}</Link>
+                          （{CONSENT_VERSIONS.privacy}{t("）を確認し、同意します。")}</span>
                       </label>
                       <label>
                         <input
@@ -1689,8 +1656,7 @@ export function StudioClient() {
                             setConsentPhotoRightsChecked(event.target.checked)
                           }
                         />
-                        <span>
-                          提出した写真を本サービスの映像制作に使用する権限を持っています。人物が写っている場合は、その方（未成年者の場合は保護者）の了解を得ており、完成作品から人物がすべて除かれることを確認しました（確認文{" "}
+                        <span>{t("提出した写真を本サービスの映像制作に使用する権限を持っています。人物が写っている場合は、その方（未成年者の場合は保護者）の了解を得ており、完成作品から人物がすべて除かれることを確認しました（確認文")}{" "}
                           {CONSENT_VERSIONS.photoRights}）。
                         </span>
                       </label>
@@ -1702,9 +1668,7 @@ export function StudioClient() {
                             setConsentAiChecked(event.target.checked)
                           }
                         />
-                        <span>
-                          映像制作のため、写真や制作情報が外部AIサービスで処理される場合があることを確認しました。WAN
-                          MEMORYが独自のAIモデル学習や広告・ポートフォリオ公開に使用することはありません。外部サービスでの取り扱いは各サービスの条件に基づきます（案内{" "}
+                        <span>{t("映像制作のため、写真や制作情報が外部AIサービスで処理される場合があることを確認しました。WAN MEMORYが独自のAIモデル学習や広告・ポートフォリオ公開に使用することはありません。外部サービスでの取り扱いは各サービスの条件に基づきます（案内")}{" "}
                           {CONSENT_VERSIONS.aiNotice}）。
                         </span>
                       </label>
@@ -1720,12 +1684,12 @@ export function StudioClient() {
                         onClick={acceptCurrentConsents}
                       >
                         {acceptingConsent
-                          ? "記録中…"
-                          : "3項目の同意を注文に記録する →"}
+                          ? t("記録中…")
+                          : t("3項目の同意を注文に記録する →")}
                       </button>
                     </>
                   ) : (
-                    <span>この表示は顧客画面でのみ操作できます。</span>
+                    <span>{t("この表示は顧客画面でのみ操作できます。")}</span>
                   )}
                 </aside>
               )}
@@ -1742,63 +1706,54 @@ export function StudioClient() {
                   <p className="eyebrow">PAYMENT</p>
                   <h2>
                     {order.payment_status === "paid"
-                      ? "お支払いを確認しました。"
-                      : "制作料金のお支払い"}
+                      ? t("お支払いを確認しました。")
+                      : t("制作料金のお支払い")}
                   </h2>
                   <p>
                     {order.payment_status === "paid"
-                      ? "ありがとうございます。担当者が制作準備を進めます。入金状態は自動で記録されています。"
+                      ? t("ありがとうございます。担当者が制作準備を進めます。入金状態は自動で記録されています。")
                       : paymentResult === "success"
-                        ? "入金結果を確認しています。通常は数秒で反映されます。"
+                        ? t("入金結果を確認しています。通常は数秒で反映されます。")
                         : paymentResult === "cancelled"
-                          ? "お支払いは完了していません。内容をご確認のうえ、準備ができましたらもう一度お進みください。"
-                          : "ご案内した内容と料金をご確認のうえ、カード決済画面からお支払いください。"}
+                          ? t("お支払いは完了していません。内容をご確認のうえ、準備ができましたらもう一度お進みください。")
+                          : t("ご案内した内容と料金をご確認のうえ、カード決済画面からお支払いください。")}
                   </p>
                 </div>
                 <dl>
                   <div>
-                    <dt>ご注文</dt>
+                    <dt>{t("ご注文")}</dt>
                     <dd>{order.order_number}</dd>
                   </div>
                   <div>
-                    <dt>制作内容</dt>
+                    <dt>{t("制作内容")}</dt>
                     <dd>
-                      {plan.name}
-                      <small>5つの物語 · 各5秒 · 完成約40秒</small>
-                      <small>{plan.includesWebsite ? "絵本ページ・専用ホームページ・LINEスタンプ付き" : "完成映像をMP4データでお届け"}</small>
+                      {customerPlanName(plan, locale)}
+                      <small>{t("5つの物語 · 各5秒 · 完成約40秒")}</small>
+                      <small>{plan.includesWebsite ? t("絵本ページ・専用ホームページ・LINEスタンプ付き") : t("完成映像をMP4データでお届け")}</small>
                     </dd>
                   </div>
                   <div>
-                    <dt>お支払い金額</dt>
+                    <dt>{t("お支払い金額")}</dt>
                     <dd>
                       ¥
                       {new Intl.NumberFormat("ja-JP").format(
                         order.quoted_price,
                       )}{" "}
-                      <small>税込</small>
+                      <small>{t("税込")}</small>
                     </dd>
                   </div>
                   <div>
-                    <dt>お支払い方法</dt>
-                    <dd>クレジットカード</dd>
+                    <dt>{t("お支払い方法")}</dt>
+                    <dd>{t("クレジットカード")}</dd>
                   </div>
                 </dl>
                 {order.payment_status !== "paid" && (
                   <div className="studio-payment-action">
-                    <p>
-                      お支払いはStripeの決済画面で行われます。カード番号・セキュリティコードはWAN
-                      MEMORYでは保存しません。
-                    </p>
+                    <p>{t("お支払いはStripeの決済画面で行われます。カード番号・セキュリティコードはWAN MEMORYでは保存しません。")}</p>
                     <div>
-                      <Link href="/legal" target="_blank">
-                        販売条件・キャンセルについて
-                      </Link>
-                      <Link href="/terms" target="_blank">
-                        利用規約
-                      </Link>
-                      <Link href="/privacy" target="_blank">
-                        プライバシーポリシー
-                      </Link>
+                      <Link href={path("/legal")} target="_blank">{t("販売条件・キャンセルについて")}</Link>
+                      <Link href={path("/terms")} target="_blank">{t("利用規約")}</Link>
+                      <Link href={path("/privacy")} target="_blank">{t("プライバシーポリシー")}</Link>
                     </div>
                     <button
                       className="button button-cream"
@@ -1812,19 +1767,19 @@ export function StudioClient() {
                       onClick={() => void startStripeCheckout()}
                     >
                       {!APPLICATIONS_OPEN
-                        ? "お支払い受付は準備中"
+                        ? t("お支払い受付は準備中")
                         : startingPayment
-                          ? "決済画面を準備中…"
-                          : "カードで支払う →"}
+                          ? t("決済画面を準備中…")
+                          : t("カードで支払う →")}
                     </button>
                     {!APPLICATIONS_OPEN && (
-                      <small>現在、サイトからのお支払いは受け付けていません。</small>
+                      <small>{t("現在、サイトからのお支払いは受け付けていません。")}</small>
                     )}
                     {!consentCurrent && (
-                      <small>先に上の同意内容を注文へ記録してください。</small>
+                      <small>{t("先に上の同意内容を注文へ記録してください。")}</small>
                     )}
                     {readOnlyPreview && (
-                      <small>運営プレビューからは決済できません。</small>
+                      <small>{t("運営プレビューからは決済できません。")}</small>
                     )}
                   </div>
                 )}
@@ -1832,11 +1787,11 @@ export function StudioClient() {
             )}
 
             {nextAction && (
-              <aside className="studio-next-action" aria-label="今やること">
+              <aside className="studio-next-action" aria-label={t("今やること")}>
                 <div>
-                  <p className="eyebrow">{waitingForConcepts && nextAction.href === "#messages" ? "確認・準備中 · 今はお待ちください" : "NEXT ACTION · 今やること"}</p>
-                  <h2>{nextAction.title}</h2>
-                  <span>{nextAction.copy}</span>
+                  <p className="eyebrow">{waitingForConcepts && nextAction.href === "#messages" ? t("確認・準備中 · 今はお待ちください") : t("NEXT ACTION · 今やること")}</p>
+                  <h2>{t(nextAction.title)}</h2>
+                  <span>{t(nextAction.copy)}</span>
                 </div>
                 {nextAction.href === "#messages" ? (
                   <button
@@ -1844,11 +1799,11 @@ export function StudioClient() {
                     className="button button-primary"
                     onClick={() => setChatOpen(true)}
                   >
-                    {nextAction.label} →
+                    {t(nextAction.label)} →
                   </button>
                 ) : (
                   <a className="button button-primary" href={nextAction.href}>
-                    {nextAction.label} →
+                    {t(nextAction.label)} →
                   </a>
                 )}
               </aside>
@@ -1861,9 +1816,9 @@ export function StudioClient() {
               <div className="card-head">
                 <div>
                   <p className="eyebrow">PRODUCTION JOURNEY</p>
-                  <h2>受付からお届けまで</h2>
+                  <h2>{t("受付からお届けまで")}</h2>
                 </div>
-                <span>{ORDER_STATUS_LABELS[order.status]}</span>
+                <span>{t(ORDER_STATUS_LABELS[order.status])}</span>
               </div>
               <ol className="studio-timeline studio-timeline-eight">
                 {journeySteps.map(([title, copy], index) => (
@@ -1877,8 +1832,8 @@ export function StudioClient() {
                         : String(index + 1).padStart(2, "0")}
                     </span>
                     <div>
-                      <strong>{title}</strong>
-                      <small>{index === journeySteps.length - 1 && !plan.includesWebsite ? "完成した動く絵本をMP4で納品" : copy}</small>
+                      <strong>{t(title)}</strong>
+                      <small>{index === journeySteps.length - 1 && !plan.includesWebsite ? t("完成した動く絵本をMP4で納品") : t(copy)}</small>
                     </div>
                   </li>
                 ))}
@@ -1888,9 +1843,9 @@ export function StudioClient() {
               <summary>
                 <span>
                   <small>PRODUCTION JOURNEY</small>
-                  <strong>受付からお届けまで</strong>
+                  <strong>{t("受付からお届けまで")}</strong>
                 </span>
-                <i>8つの工程を見る</i>
+                <i>{t("8つの工程を見る")}</i>
               </summary>
               <ol className="studio-timeline studio-timeline-eight">
                 {journeySteps.map(([title, copy], index) => (
@@ -1904,8 +1859,8 @@ export function StudioClient() {
                         : String(index + 1).padStart(2, "0")}
                     </span>
                     <div>
-                      <strong>{title}</strong>
-                      <small>{index === journeySteps.length - 1 && !plan.includesWebsite ? "完成した動く絵本をMP4で納品" : copy}</small>
+                      <strong>{t(title)}</strong>
+                      <small>{index === journeySteps.length - 1 && !plan.includesWebsite ? t("完成した動く絵本をMP4で納品") : t(copy)}</small>
                     </div>
                   </li>
                 ))}
@@ -1921,12 +1876,12 @@ export function StudioClient() {
                 <div className="card-head">
                   <div>
                     <p className="eyebrow">CHOOSE YOUR STORY DIRECTION</p>
-                    <h2>2つの物語案から、1つを選ぶ</h2>
+                    <h2>{t("2つの物語案から、1つを選ぶ")}</h2>
                   </div>
                   <span>
                     {canEditConcept
-                      ? "案を選んだあと、下のボタンで送信します"
-                      : "制作が始まったため選択は確定しています"}
+                      ? t("案を選んだあと、下のボタンで送信します")
+                      : t("制作が始まったため選択は確定しています")}
                   </span>
                 </div>
                 <div className="concept-grid">
@@ -1951,7 +1906,7 @@ export function StudioClient() {
                           CONCEPT {concept.slot}
                         </span>
                         {order.selected_concept_slot === concept.slot && (
-                          <span className="concept-sent-tag">送信済み</span>
+                          <span className="concept-sent-tag">{t("送信済み")}</span>
                         )}
                       </span>
                       <strong>{concept.title}</strong>
@@ -1976,22 +1931,22 @@ export function StudioClient() {
                     <span>
                       {pendingConcept
                         ? order.selected_concept_slot === pendingConcept.slot
-                          ? "送信済みの構成案"
+                          ? t("送信済みの構成案")
                           : order.selected_concept_slot
-                            ? "変更する構成案"
-                            : "選択中の構成案"
-                        : "物語案を選択してください"}
+                            ? t("変更する構成案")
+                            : t("選択中の構成案")
+                        : t("物語案を選択してください")}
                     </span>
                     <strong>
                       {pendingConcept?.title ??
-                        "A・Bどちらかの案を選んでください"}
+                        t("A・Bどちらかの案を選んでください")}
                     </strong>
                     <small>
                       {canEditConcept
                         ? order.selected_concept_slot
-                          ? "絵本ページの制作へ進む前なら、何度でも変更できます。"
-                          : "カードを選んだだけでは送信されません。"
-                        : "絵本ページの制作へ進んだため、現在の案から変更できません。"}
+                          ? t("絵本ページの制作へ進む前なら、何度でも変更できます。")
+                          : t("カードを選んだだけでは送信されません。")
+                        : t("絵本ページの制作へ進んだため、現在の案から変更できません。")}
                     </small>
                   </p>
                   <button
@@ -2006,16 +1961,16 @@ export function StudioClient() {
                     onClick={confirmConcept}
                   >
                     {confirmingConcept
-                      ? "送信中…"
+                      ? t("送信中…")
                       : !canEditConcept
-                        ? "選択は確定しています"
+                        ? t("選択は確定しています")
                         : !pendingConcept
-                          ? "案を選んでください"
+                          ? t("案を選んでください")
                           : effectiveConceptSlot === order.selected_concept_slot
-                            ? "この案は送信済みです"
+                            ? t("この案は送信済みです")
                             : order.selected_concept_slot
-                              ? "この案に変更して送る →"
-                              : "この案で制作希望を送る →"}
+                              ? t("この案に変更して送る →")
+                              : t("この案で制作希望を送る →")}
                   </button>
                 </div>
               </section>
@@ -2031,20 +1986,20 @@ export function StudioClient() {
                       <p className="eyebrow">STORYBOOK PAGE PREVIEW</p>
                       <h2>
                         {order.stills_approved_at
-                          ? "絵本ページと文章を確定しました。"
-                          : "動画になる絵本ページをご確認ください。"}
+                          ? t("絵本ページと文章を確定しました。")
+                          : t("動画になる絵本ページをご確認ください。")}
                       </h2>
                     </div>
                     <span>
                       {order.stills_approved_at
-                        ? `確定受付 ${formatDateTime(order.stills_approved_at)}`
-                        : `絵本ページ修正 残り${stillsChangesRemaining}場面 / 全${order.stills_revision_limit}場面`}
+                        ? t("確定受付 {}", formatDateTime(order.stills_approved_at, locale))
+                        : t("絵本ページ修正 残り{}場面 / 全{}場面", stillsChangesRemaining, order.stills_revision_limit)}
                     </span>
                   </div>
                   <p className="stills-review-lead">
                     {order.stills_approved_at
-                      ? "この絵本ページをもとに、小さな動きと物語字幕を加えています。"
-                      : "絵の雰囲気、その子らしさ、場面の内容と、各ページに表示される物語文をご確認ください。"}
+                      ? t("この絵本ページをもとに、小さな動きと物語字幕を加えています。")
+                      : t("絵の雰囲気、その子らしさ、場面の内容と、各ページに表示される物語文をご確認ください。")}
                   </p>
                   <div className="stills-grid">
                     {sceneStills.map((asset, index) => (
@@ -2053,19 +2008,19 @@ export function StudioClient() {
                           {sceneStillUrls[asset.id] ? (
                             <img
                               src={sceneStillUrls[asset.id]}
-                              alt={asset.scene_title ?? `絵本ページ${index + 1}`}
+                              alt={asset.scene_title ?? t("絵本ページ{}", index + 1)}
                               loading="lazy"
                             />
                           ) : (
-                            <span className="stills-loading">読み込み中…</span>
+                            <span className="stills-loading">{t("読み込み中…")}</span>
                           )}
                         </div>
                         <figcaption>
                           <span>{String(index + 1).padStart(2, "0")}</span>
-                          <strong>{asset.scene_title ?? "絵本ページ"}</strong>
+                          <strong>{asset.scene_title ?? t("絵本ページ")}</strong>
                         </figcaption>
                         <p className="stills-story-caption">
-                          {asset.story_caption ?? "物語文を準備しています。"}
+                          {asset.story_caption ?? t("物語文を準備しています。")}
                         </p>
                       </figure>
                     ))}
@@ -2073,13 +2028,11 @@ export function StudioClient() {
                   {order.status === "stills_review" && canOperateOrder && (
                     <div className="review-approval-panel">
                       <p className="eyebrow">SCENE APPROVAL</p>
-                      <h3>この絵本ページと文章で動画制作へ進めますか？</h3>
+                      <h3>{t("この絵本ページと文章で動画制作へ進めますか？")}</h3>
                       {hasOpenStillsChange ? (
                         <aside className="revision-limit-note">
-                          <strong>調整のご希望をお預かりしています。</strong>
-                          <span>
-                            担当者が新しい絵本ページを準備中です。公開後にもう一度ご確認ください。
-                          </span>
+                          <strong>{t("調整のご希望をお預かりしています。")}</strong>
+                          <span>{t("担当者が新しい絵本ページを準備中です。公開後にもう一度ご確認ください。")}</span>
                         </aside>
                       ) : (
                         <div className="stills-approval-action">
@@ -2091,9 +2044,7 @@ export function StudioClient() {
                                 setStillsApprovalChecked(event.target.checked)
                               }
                             />
-                            <span>
-                              表示されている全ページと物語文を確認し、この内容で動画制作へ進むことに同意します。
-                            </span>
+                            <span>{t("表示されている全ページと物語文を確認し、この内容で動画制作へ進むことに同意します。")}</span>
                           </label>
                           <button
                             className="button button-cream"
@@ -2102,8 +2053,8 @@ export function StudioClient() {
                             onClick={approveSceneStills}
                           >
                             {approvingStills
-                              ? "確定中…"
-                              : "この絵本ページで動画を制作する →"}
+                              ? t("確定中…")
+                              : t("この絵本ページで動画を制作する →")}
                           </button>
                         </div>
                       )}
@@ -2115,24 +2066,17 @@ export function StudioClient() {
                             onSubmit={requestStillsChange}
                           >
                             <p className="stills-change-lead">
-                              <strong>調整をご希望の場合</strong>
-                              <small>
-                                修正するページを選び、直したい内容をまとめてください。1ページにつき1場面分を使用します。
-                              </small>
+                              <strong>{t("調整をご希望の場合")}</strong>
+                              <small>{t("修正するページを選び、直したい内容をまとめてください。1ページにつき1場面分を使用します。")}</small>
                             </p>
                             {stillsApprovalChecked && (
-                              <p className="stills-change-lock-note" role="status">
-                                動画制作への同意を選択しているため、調整入力を停止しています。調整する場合は、上の同意チェックを外してください。
-                              </p>
+                              <p className="stills-change-lock-note" role="status">{t("動画制作への同意を選択しているため、調整入力を停止しています。調整する場合は、上の同意チェックを外してください。")}</p>
                             )}
                             <fieldset
                               className="revision-scene-picker"
                               disabled={stillsApprovalChecked}
                             >
-                              <legend>
-                                修正する絵本ページ · 残り
-                                {stillsChangesRemaining}場面
-                              </legend>
+                              <legend>{t("修正する絵本ページ · 残り")}{stillsChangesRemaining}{t("場面")}</legend>
                               <div>
                                 {memories.map((memory) => {
                                   const selected =
@@ -2164,16 +2108,11 @@ export function StudioClient() {
                                   );
                                 })}
                               </div>
-                              <small>
-                                今回 {stillsChangeMemoryIds.length}場面使用 ·
-                                送信後の残り
-                                {Math.max(
+                              <small>{t("今回 ")}{stillsChangeMemoryIds.length}{t("場面使用 · 送信後の残り")}{Math.max(
                                   0,
                                   stillsChangesRemaining -
                                     stillsChangeMemoryIds.length,
-                                )}
-                                場面
-                              </small>
+                                )}{t("場面")}</small>
                             </fieldset>
                             <textarea
                               required
@@ -2184,7 +2123,7 @@ export function StudioClient() {
                               onChange={(event) =>
                                 setStillsChangeBody(event.target.value)
                               }
-                              placeholder="例：2場面目の背景を、いつもの公園の芝生に近づけてください。"
+                              placeholder={t("例：2場面目の背景を、いつもの公園の芝生に近づけてください。")}
                             />
                             <button
                               className="button button-outline"
@@ -2197,29 +2136,22 @@ export function StudioClient() {
                               }
                             >
                               {sendingStillsChange
-                                ? "送信中…"
-                                : `${stillsChangeMemoryIds.length}場面の調整を依頼する →`}
+                                ? t("送信中…")
+                                : t("{}場面の調整を依頼する →", stillsChangeMemoryIds.length)}
                             </button>
                           </form>
                         ) : (
                           <aside className="revision-limit-note">
-                            <strong>
-                              絵本ページの修正枠
-                              {order.stills_revision_limit}場面を使用しました。
-                            </strong>
-                            <span>
-                              追加のご希望は、担当者とのメッセージからご相談ください。
-                            </span>
+                            <strong>{t("絵本ページの修正枠")}{order.stills_revision_limit}{t("場面を使用しました。")}</strong>
+                            <span>{t("追加のご希望は、担当者とのメッセージからご相談ください。")}</span>
                           </aside>
                         ))}
                     </div>
                   )}
                   {order.status === "stills_review" && readOnlyPreview && (
                     <div className="review-approval-panel readonly">
-                      <strong>
-                        顧客画面ではここに「この絵本ページで動画を制作する」が表示されます。
-                      </strong>
-                      <span>運営プレビューからは承認できません。</span>
+                      <strong>{t("顧客画面ではここに「この絵本ページで動画を制作する」が表示されます。")}</strong>
+                      <span>{t("運営プレビューからは承認できません。")}</span>
                     </div>
                   )}
                 </section>
@@ -2228,7 +2160,7 @@ export function StudioClient() {
             {hasPendingConceptChange && pendingConcept && (
               <aside className="mobile-concept-submit" aria-live="polite">
                 <div>
-                  <small>CONCEPT {pendingConcept.slot} を選択中</small>
+                  <small>CONCEPT {pendingConcept.slot}{t(" を選択中")}</small>
                   <strong>{pendingConcept.title}</strong>
                 </div>
                 <button
@@ -2237,7 +2169,7 @@ export function StudioClient() {
                   disabled={confirmingConcept}
                   onClick={confirmConcept}
                 >
-                  {confirmingConcept ? "送信中…" : "この案で送る →"}
+                  {confirmingConcept ? t("送信中…") : t("この案で送る →")}
                 </button>
               </aside>
             )}
@@ -2248,22 +2180,19 @@ export function StudioClient() {
                   <p className="eyebrow">PRE-DELIVERY REVIEW</p>
                   <h2>
                     {order.customer_approved_at
-                      ? "この映像で確定しました。"
-                      : "完成前の映像をご確認ください。"}
+                      ? t("この映像で確定しました。")
+                      : t("完成前の映像をご確認ください。")}
                   </h2>
                   <p>
                     {order.status === "revision_requested"
-                      ? "お送りいただいた修正内容を反映しています。新しい確認映像が届くまで、こちらが現在の版です。"
+                      ? t("お送りいただいた修正内容を反映しています。新しい確認映像が届くまで、こちらが現在の版です。")
                         : order.customer_approved_at
-                          ? `確定受付 ${formatDateTime(order.customer_approved_at)}。担当者が最終納品の準備を進めています。`
-                        : "5つの物語を各5秒でつないだ約40秒の確認映像です。修正を依頼するか、問題がなければ「この映像で確定する」を押してください。"}
+                          ? t("確定受付 {}。担当者が最終納品の準備を進めています。", formatDateTime(order.customer_approved_at, locale))
+                        : t("5つの物語を各5秒でつないだ約40秒の確認映像です。修正を依頼するか、問題がなければ「この映像で確定する」を押してください。")}
                   </p>
                   <div className="revision-allowance">
-                    <strong>映像の場面修正</strong>
-                    <span>
-                      残り {revisionsRemaining}場面 / 全{order.revision_limit}
-                      場面
-                    </span>
+                    <strong>{t("映像の場面修正")}</strong>
+                    <span>{t("残り ")}{revisionsRemaining}{t("場面 / 全")}{order.revision_limit}{t("場面")}</span>
                   </div>
                 </div>
                 <div className="delivery-player">
@@ -2277,20 +2206,18 @@ export function StudioClient() {
                       onContextMenu={(event) => event.preventDefault()}
                     />
                   ) : (
-                    <span>確認映像を準備しています…</span>
+                    <span>{t("確認映像を準備しています…")}</span>
                   )}
-                  <small>確認専用 · この時点では最終納品ではありません</small>
+                  <small>{t("確認専用 · この時点では最終納品ではありません")}</small>
                 </div>
                 {order.status === "customer_review" && canOperateOrder && (
                   <div className="review-approval-panel">
                     <p className="eyebrow">FINAL APPROVAL</p>
-                    <h3>この映像で確定しますか？</h3>
+                    <h3>{t("この映像で確定しますか？")}</h3>
                     {hasOpenRevisions ? (
                       <aside className="revision-limit-note">
-                        <strong>対応中の修正依頼があります。</strong>
-                        <span>
-                          修正版が公開され、対応完了になるまで確定できません。
-                        </span>
+                        <strong>{t("対応中の修正依頼があります。")}</strong>
+                        <span>{t("修正版が公開され、対応完了になるまで確定できません。")}</span>
                       </aside>
                     ) : (
                       <>
@@ -2303,9 +2230,7 @@ export function StudioClient() {
                               setApprovalChecked(event.target.checked)
                             }
                           />
-                          <span>
-                            現在表示されている確認映像を見て、この内容で最終納品へ進むことに同意します。
-                          </span>
+                          <span>{t("現在表示されている確認映像を見て、この内容で最終納品へ進むことに同意します。")}</span>
                         </label>
                         <button
                           className="button button-cream"
@@ -2319,22 +2244,16 @@ export function StudioClient() {
                           }
                           onClick={approveReview}
                         >
-                          {approvingReview ? "確定中…" : "この映像で確定する →"}
+                          {approvingReview ? t("確定中…") : t("この映像で確定する →")}
                         </button>
                         {!reviewVideoUrl && (
-                          <small>
-                            確認映像の読み込み完了後に確定できます。
-                          </small>
+                          <small>{t("確認映像の読み込み完了後に確定できます。")}</small>
                         )}
                         {order.payment_status !== "paid" && (
-                          <small>
-                            入金確認後に確定できます。担当者へご確認ください。
-                          </small>
+                          <small>{t("入金確認後に確定できます。担当者へご確認ください。")}</small>
                         )}
                         {!consentCurrent && (
-                          <small>
-                            上の同意内容を先に注文へ記録してください。
-                          </small>
+                          <small>{t("上の同意内容を先に注文へ記録してください。")}</small>
                         )}
                       </>
                     )}
@@ -2342,10 +2261,8 @@ export function StudioClient() {
                 )}
                 {order.status === "customer_review" && readOnlyPreview && (
                   <div className="review-approval-panel readonly">
-                    <strong>
-                      顧客画面ではここに「この映像で確定する」が表示されます。
-                    </strong>
-                    <span>運営プレビューからは承認できません。</span>
+                    <strong>{t("顧客画面ではここに「この映像で確定する」が表示されます。")}</strong>
+                    <span>{t("運営プレビューからは承認できません。")}</span>
                   </div>
                 )}
               </section>
@@ -2370,23 +2287,19 @@ export function StudioClient() {
                 <div className="card-head">
                   <div>
                     <p className="eyebrow">REVISION REQUEST</p>
-                    <h2>映像の修正について</h2>
+                    <h2>{t("映像の修正について")}</h2>
                   </div>
-                  <span>
-                    映像修正 残り{revisionsRemaining}場面 / 全
-                    {order.revision_limit}場面
-                  </span>
+                  <span>{t("映像修正 残り")}{revisionsRemaining}{t("場面 / 全")}{order.revision_limit}{t("場面")}</span>
                 </div>
                 {revisions.length > 0 && (
                   <div className="revision-history">
                     {revisions.map((revision) => (
                       <article key={revision.id}>
                         <span>
-                          {revision.status === "open" ? "対応中" : "反映済み"}
+                          {revision.status === "open" ? t("対応中") : t("反映済み")}
                         </span>
                         <strong>
-                          {revision.category} · {revision.scene_count ?? 1}場面
-                        </strong>
+                          {revision.category} · {revision.scene_count ?? 1}{t("場面")}</strong>
                         {(revision.memory_ids?.length ?? 0) > 0 && (
                           <small>
                             {(revision.memory_ids ?? [])
@@ -2411,9 +2324,7 @@ export function StudioClient() {
                   !hasOpenRevisions && (
                     <form className="revision-form" onSubmit={requestRevision}>
                       <fieldset className="revision-scene-picker">
-                        <legend>
-                          修正する映像場面 · 残り{revisionsRemaining}場面
-                        </legend>
+                        <legend>{t("修正する映像場面 · 残り")}{revisionsRemaining}{t("場面")}</legend>
                         <div>
                           {memories.map((memory) => {
                             const selected = revisionMemoryIds.includes(
@@ -2445,14 +2356,10 @@ export function StudioClient() {
                             );
                           })}
                         </div>
-                        <small>
-                          今回 {revisionMemoryIds.length}場面使用 · 送信後の残り
-                          {Math.max(
+                        <small>{t("今回 ")}{revisionMemoryIds.length}{t("場面使用 · 送信後の残り")}{Math.max(
                             0,
                             revisionsRemaining - revisionMemoryIds.length,
-                          )}
-                          場面
-                        </small>
+                          )}{t("場面")}</small>
                       </fieldset>
                       <select
                         value={revisionCategory}
@@ -2460,11 +2367,11 @@ export function StudioClient() {
                           setRevisionCategory(event.target.value)
                         }
                       >
-                        <option>絵の動き</option>
-                        <option>主人公の描かれ方</option>
-                        <option>リード・服・小物</option>
-                        <option>BGM・字幕</option>
-                        <option>その他</option>
+                        <option value="絵の動き">{t("絵の動き")}</option>
+                        <option value="主人公の描かれ方">{t("主人公の描かれ方")}</option>
+                        <option value="リード・服・小物">{t("リード・服・小物")}</option>
+                        <option value="BGM・字幕">{t("BGM・字幕")}</option>
+                        <option value="その他">{t("その他")}</option>
                       </select>
                       <textarea
                         required
@@ -2473,7 +2380,7 @@ export function StudioClient() {
                         onChange={(event) =>
                           setRevisionBody(event.target.value)
                         }
-                        placeholder="例：リードが2本に見える場面を、1本だけ自然に首輪へつながるよう修正してください。"
+                        placeholder={t("例：リードが2本に見える場面を、1本だけ自然に首輪へつながるよう修正してください。")}
                       />
                       <button
                         className="button button-primary"
@@ -2483,34 +2390,25 @@ export function StudioClient() {
                           !revisionBody.trim()
                         }
                       >
-                        {revisionMemoryIds.length}場面の修正を依頼する →
-                      </button>
+                        {revisionMemoryIds.length}{t("場面の修正を依頼する →")}</button>
                     </form>
                   )}
                 {order.status === "customer_review" &&
                   revisionsRemaining === 0 && (
                     <aside className="revision-limit-note">
-                      <strong>
-                        映像の修正枠{order.revision_limit}場面を使用しました。
-                      </strong>
-                      <span>
-                        追加の変更をご希望の場合は、担当者とのメッセージからご相談ください。
-                      </span>
+                      <strong>{t("映像の修正枠")}{order.revision_limit}{t("場面を使用しました。")}</strong>
+                      <span>{t("追加の変更をご希望の場合は、担当者とのメッセージからご相談ください。")}</span>
                     </aside>
                   )}
                 {(order.status === "revision_requested" ||
                   hasOpenRevisions) && (
                   <aside className="revision-limit-note">
-                    <strong>修正内容をお預かりしています。</strong>
-                    <span>
-                      反映後、新しい確認映像をこの画面でお知らせします。
-                    </span>
+                    <strong>{t("修正内容をお預かりしています。")}</strong>
+                    <span>{t("反映後、新しい確認映像をこの画面でお知らせします。")}</span>
                   </aside>
                 )}
                 {readOnlyPreview && (
-                  <p className="readonly-preview-note">
-                    閲覧専用プレビューでは修正を依頼できません。
-                  </p>
+                  <p className="readonly-preview-note">{t("閲覧専用プレビューでは修正を依頼できません。")}</p>
                 )}
               </section>
             )}
@@ -2525,20 +2423,16 @@ export function StudioClient() {
                   <h2>{delivery.title}</h2>
                   <p>
                     {delivery.customer_message ||
-                      `${order.pet_name}ちゃんとの時間を、一冊のような動く物語に仕上げました。`}
+                      t("{}ちゃんとの時間を、一冊のような動く物語に仕上げました。", order.pet_name)}
                   </p>
                   {videoDownloadUrl ? (
                     <a
                       className="button button-cream"
                       href={videoDownloadUrl}
                       download={`wan-memory-${order.order_number}.mp4`}
-                    >
-                      完成映像をダウンロード ↓
-                    </a>
+                    >{t("完成映像をダウンロード ↓")}</a>
                   ) : (
-                    <button className="button button-cream" type="button" disabled>
-                      ダウンロードを準備しています…
-                    </button>
+                    <button className="button button-cream" type="button" disabled>{t("ダウンロードを準備しています…")}</button>
                   )}
                 </div>
                 <div className="delivery-player">
@@ -2551,9 +2445,9 @@ export function StudioClient() {
                       playsInline
                     />
                   ) : (
-                    <span>映像を準備しています…</span>
+                    <span>{t("映像を準備しています…")}</span>
                   )}
-                  <small>MP4形式の完成映像を保存できます</small>
+                  <small>{t("MP4形式の完成映像を保存できます")}</small>
                 </div>
               </section>
             )}
@@ -2563,11 +2457,10 @@ export function StudioClient() {
                 <div className="card-head">
                   <div>
                     <p className="eyebrow">YOUR DOG &amp; MATERIALS</p>
-                    <h2>お預かりした内容</h2>
+                    <h2>{t("お預かりした内容")}</h2>
                   </div>
                   <span>
-                    {memories.length}件 · {sourceAssets.length}枚
-                  </span>
+                    {memories.length}{t("件 · ")}{sourceAssets.length}{t("枚")}</span>
                 </div>
                 <div className="pet-summary">
                   <div className="pet-photo">
@@ -2583,14 +2476,13 @@ export function StudioClient() {
                     <p>{order.purpose}</p>
                     <dl>
                       <div>
-                        <dt>絵本の雰囲気</dt>
-                        <dd>{order.style}</dd>
+                        <dt>{t("絵本の雰囲気")}</dt>
+                        <dd>{t(order.style)}</dd>
                       </div>
                       <div>
-                        <dt>物語・写真</dt>
+                        <dt>{t("物語・写真")}</dt>
                         <dd>
-                          {memories.length}件 · {sourceAssets.length}枚
-                        </dd>
+                          {memories.length}{t("件 · ")}{sourceAssets.length}{t("枚")}</dd>
                       </div>
                     </dl>
                   </div>
@@ -2618,7 +2510,7 @@ export function StudioClient() {
                               onSubmit={(event) => void saveMemoryCopy(event, memory)}
                             >
                               <label className="wide">
-                                <span>思い出のタイトル</span>
+                                <span>{t("思い出のタイトル")}</span>
                                 <input
                                   name="title"
                                   required
@@ -2627,7 +2519,7 @@ export function StudioClient() {
                                 />
                               </label>
                               <label>
-                                <span>いつ頃（任意）</span>
+                                <span>{t("いつ頃（任意）")}</span>
                                 <input
                                   name="when_text"
                                   maxLength={120}
@@ -2635,7 +2527,7 @@ export function StudioClient() {
                                 />
                               </label>
                               <label>
-                                <span>場所（任意）</span>
+                                <span>{t("場所（任意）")}</span>
                                 <input
                                   name="location"
                                   maxLength={120}
@@ -2643,7 +2535,7 @@ export function StudioClient() {
                                 />
                               </label>
                               <label className="wide">
-                                <span>そのときのこと</span>
+                                <span>{t("そのときのこと")}</span>
                                 <textarea
                                   name="description"
                                   required
@@ -2658,8 +2550,8 @@ export function StudioClient() {
                                 disabled={Boolean(savingMemoryId)}
                               >
                                 {savingMemoryId === memory.id
-                                  ? "文章を保存中…"
-                                  : "文章の変更を保存"}
+                                  ? t("文章を保存中…")
+                                  : t("文章の変更を保存")}
                               </button>
                             </form>
                           ) : (
@@ -2667,10 +2559,8 @@ export function StudioClient() {
                               <strong>{memory.title}</strong>
                               <p>{memory.description}</p>
                               <small>
-                                {memory.when_text || "時期指定なし"} ·{" "}
-                                {memory.location || "場所指定なし"} · 写真
-                                {memoryPhotos.length}枚
-                              </small>
+                                {memory.when_text || t("時期指定なし")} ·{" "}
+                                {memory.location || t("場所指定なし")}{t(" · 写真")}{memoryPhotos.length}{t("枚")}</small>
                             </>
                           )}
                           <div className="studio-story-photo-grid">
@@ -2681,17 +2571,17 @@ export function StudioClient() {
                                     href={sourcePhotoUrls[asset.id]}
                                     target="_blank"
                                     rel="noreferrer"
-                                    aria-label={`${memory.title}の写真を大きく表示`}
+                                    aria-label={t("{}の写真を大きく表示", memory.title)}
                                   >
                                     <img
                                       src={sourcePhotoUrls[asset.id]}
-                                      alt={`${memory.title}の写真`}
+                                      alt={t("{}の写真", memory.title)}
                                     />
                                   </a>
                                 ) : (
-                                  <span>読み込み中</span>
+                                  <span>{t("読み込み中")}</span>
                                 )}
-                                <small>写真</small>
+                                <small>{t("写真")}</small>
                                 {canManageSourcePhotos && (
                                   <div className="studio-story-photo-actions">
                                     <button
@@ -2704,16 +2594,16 @@ export function StudioClient() {
                                       }
                                       title={
                                         memoryPhotos.length <= 1
-                                          ? "写真が1枚必要です"
-                                          : "この写真を削除"
+                                          ? t("写真が1枚必要です")
+                                          : t("この写真を削除")
                                       }
                                       onClick={() =>
                                         void deleteStoryPhoto(memory, asset)
                                       }
                                     >
                                       {deletingPhotoId === asset.id
-                                        ? "削除中…"
-                                        : "写真を削除"}
+                                        ? t("削除中…")
+                                        : t("写真を削除")}
                                     </button>
                                   </div>
                                 )}
@@ -2743,11 +2633,11 @@ export function StudioClient() {
                                 disabled={uploading}
                                 onChange={(event) => addPhotos(event, memory)}
                               />
-                              <span>＋ この物語に写真を追加</span>
+                              <span>{t("＋ この物語に写真を追加")}</span>
                               <small>
                                 {uploading
-                                  ? `送信中 ${uploadProgress}%`
-                                  : `${memoryPhotos.length} / 3枚`}
+                                  ? t("送信中 {}%", uploadProgress)
+                                  : t("{} / 3枚", memoryPhotos.length)}
                               </small>
                             </label>
                           )}
@@ -2763,14 +2653,10 @@ export function StudioClient() {
                 {order.status === "awaiting_materials" && canOperateOrder ? (
                   <aside className="pending-order-submit">
                     <div>
-                      <strong>物語と写真の入力が途中です。</strong>
-                      <span>
-                        項目ごとの写真が分かるように、申込フォームから続きを入力してください。
-                      </span>
+                      <strong>{t("物語と写真の入力が途中です。")}</strong>
+                      <span>{t("項目ごとの写真が分かるように、申込フォームから続きを入力してください。")}</span>
                     </div>
-                    <Link className="button button-primary" href="/story">
-                      入力の続きを開く →
-                    </Link>
+                    <Link className="button button-primary" href={path("/story")}>{t("入力の続きを開く →")}</Link>
                   </aside>
                 ) : canOperateOrder ? (
                   <aside
@@ -2779,31 +2665,29 @@ export function StudioClient() {
                     <div>
                       <span className="photo-change-status-badge">
                         {order.source_photo_change_open
-                          ? "担当者が写真変更を許可しました"
+                          ? t("担当者が写真変更を許可しました")
                           : canManageSourcePhotos
-                          ? "運営確認中・変更できます"
-                          : "写真確定済み"}
+                          ? t("運営確認中・変更できます")
+                          : t("写真確定済み")}
                       </span>
                       <strong>
                         {order.source_photo_change_open
-                          ? "現在の決済・制作状況にかかわらず写真と文章を変更できます"
+                          ? t("現在の決済・制作状況にかかわらず写真と文章を変更できます")
                           : canManageSourcePhotos
-                          ? "STORY SOURCE REVIEWの承認前まで写真と文章を変更できます"
-                          : "STORY SOURCE REVIEWで承認された写真です"}
+                          ? t("STORY SOURCE REVIEWの承認前まで写真と文章を変更できます")
+                          : t("STORY SOURCE REVIEWで承認された写真です")}
                       </strong>
                       <p>
                         {order.source_photo_change_open
-                          ? "変更後は担当者が内容を再確認します。写真の追加・削除と、物語の文章修正ができます。"
+                          ? t("変更後は担当者が内容を再確認します。写真の追加・削除と、物語の文章修正ができます。")
                           : canManageSourcePhotos
-                          ? "承認されるまでは、この画面から写真の追加・削除と文章の修正ができます。"
-                          : "承認後に変更が必要な場合は、担当者が変更権限を開くと再び編集できます。"}
+                          ? t("承認されるまでは、この画面から写真の追加・削除と文章の修正ができます。")
+                          : t("承認後に変更が必要な場合は、担当者が変更権限を開くと再び編集できます。")}
                       </p>
                     </div>
                   </aside>
                 ) : (
-                  <p className="readonly-preview-note">
-                    閲覧専用プレビューでは写真を変更できません。
-                  </p>
+                  <p className="readonly-preview-note">{t("閲覧専用プレビューでは写真を変更できません。")}</p>
                 )}
               </section>
             )}
@@ -2842,10 +2726,8 @@ export function StudioClient() {
               (order.status !== "delivered" || deliveredTab === "delivery") ? (
               delivery && (
                 <aside className="studio-card readonly-preview-note">
-                  <strong>専用ものがたりサイト</strong>
-                  <span>
-                    納品後は専用ホームページが自動で公開されます。運営プレビューは閲覧専用です。
-                  </span>
+                  <strong>{t("専用ものがたりサイト")}</strong>
+                  <span>{t("納品後は専用ホームページが自動で公開されます。運営プレビューは閲覧専用です。")}</span>
                 </aside>
               )
             ) : null}

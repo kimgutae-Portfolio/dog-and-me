@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AuthNavLink } from "./AuthNavLink";
 import { APPLICATIONS_OPEN, PRELAUNCH_CTA } from "../lib/site";
+import { CustomerLanguageLink } from "./CustomerLanguageLink";
 import { StartStoryLink } from "./StartStoryLink";
 
 export function SiteHeader() {
@@ -35,6 +36,7 @@ export function SiteHeader() {
             現在準備中
           </span>
         )}
+        <CustomerLanguageLink to="en" className="customer-language-link" />
         <details className="mobile-nav">
           <summary aria-label="メニューを開閉">
             <span />

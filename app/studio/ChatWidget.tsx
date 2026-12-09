@@ -1,5 +1,7 @@
 "use client";
 
+import { useCustomerLanguage } from "../lib/i18n/CustomerLanguage";
+import { studioEnglish } from "../lib/i18n/studio";
 import {
   ChangeEvent,
   FormEvent,
@@ -13,7 +15,7 @@ import { getSupabaseBrowserClient } from "../lib/supabase/client";
 import type { MemoryOrder, OrderMessage } from "../lib/supabase/types";
 import { MessageText } from "./MessageText";
 
-function formatTime(value: string) {
+function formatTime(value: string, locale: string) {
   // Realtime postgres_changes payloads carry Postgres's native timestamp
   // text ("2026-08-09 12:34:56.123+00", space-separated) instead of the
   // ISO 8601 format PostgREST normalizes to for regular selects. Safari's
@@ -22,7 +24,7 @@ function formatTime(value: string) {
   const normalized = value.includes("T") ? value : value.replace(" ", "T");
   const date = new Date(normalized);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("ja-JP", {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "ja-JP", {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(date);
@@ -60,6 +62,7 @@ export function ChatWidget({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t, locale } = useCustomerLanguage(studioEnglish);
   const panelId = useId();
   const widgetRef = useRef<HTMLDivElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
@@ -222,11 +225,11 @@ export function ChatWidget({
     if (!file) return;
     setAttachmentError("");
     if (!file.type.startsWith("image/")) {
-      setAttachmentError("写真（JPEG・PNG・WebP・HEIC）を選んでください。");
+      setAttachmentError(t("写真（JPEG・PNG・WebP・HEIC）を選んでください。"));
       return;
     }
     if (file.size > MAX_ATTACHMENT_BYTES) {
-      setAttachmentError("写真1枚の上限は20MBです。");
+      setAttachmentError(t("写真1枚の上限は20MBです。"));
       return;
     }
     if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
@@ -258,17 +261,17 @@ export function ChatWidget({
           className="chat-widget-panel"
           id={panelId}
           role="dialog"
-          aria-label="担当者とのメッセージ"
+          aria-label={t("担当者とのメッセージ")}
         >
           <header className="chat-widget-header">
             <div>
               <p className="eyebrow">MESSAGE</p>
-              <h2>担当ディレクターとのメッセージ</h2>
+              <h2>{t("担当ディレクターとのメッセージ")}</h2>
             </div>
             <button
               type="button"
               className="chat-widget-close"
-              aria-label="閉じる"
+              aria-label={t("閉じる")}
               onClick={(event) => {
                 event.stopPropagation();
                 onOpenChange(false);
@@ -282,10 +285,8 @@ export function ChatWidget({
               <div className="message-notification-note">
                 <span aria-hidden="true">✉</span>
                 <p>
-                  <strong>担当者からの確認やお願いはこちらに届きます。</strong>
-                  <small>
-                    新しいメッセージは、ご登録のメールアドレスにもお知らせします。
-                  </small>
+                  <strong>{t("担当者からの確認やお願いはこちらに届きます。")}</strong>
+                  <small>{t("新しいメッセージは、ご登録のメールアドレスにもお知らせします。")}</small>
                 </p>
               </div>
             )}
@@ -303,8 +304,8 @@ export function ChatWidget({
                     key={message.id}
                   >
                     <small>
-                      {fromCustomer ? "あなた" : "担当ディレクター"} ·{" "}
-                      {formatTime(message.created_at)}
+                      {fromCustomer ? t("あなた") : t("担当ディレクター")} ·{" "}
+                      {formatTime(message.created_at, locale)}
                     </small>
                     {message.body && <p><MessageText body={message.body} /></p>}
                     {attachmentUrl && (
@@ -314,26 +315,24 @@ export function ChatWidget({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        <img src={attachmentUrl} alt="添付写真" />
+                        <img src={attachmentUrl} alt={t("添付写真")} />
                       </a>
                     )}
                   </article>
                 );
               })
             ) : (
-              <p className="message-empty">
-                追加したい思い出やご質問をこちらから送れます。
-              </p>
+              <p className="message-empty">{t("追加したい思い出やご質問をこちらから送れます。")}</p>
             )}
           </div>
           {canCompose ? (
             <form className="message-form" onSubmit={handleSubmit}>
               {pendingPreviewUrl && (
                 <div className="chat-widget-pending-attachment">
-                  <img src={pendingPreviewUrl} alt="送信する写真のプレビュー" />
+                  <img src={pendingPreviewUrl} alt={t("送信する写真のプレビュー")} />
                   <button
                     type="button"
-                    aria-label="写真を取り消す"
+                    aria-label={t("写真を取り消す")}
                     onClick={clearPendingAttachment}
                   >
                     ×
@@ -349,8 +348,8 @@ export function ChatWidget({
                 enterKeyHint="enter"
                 rows={2}
                 maxLength={3000}
-                placeholder="担当者へ伝えたいこと"
-                aria-label="担当者へ伝えたいメッセージ"
+                placeholder={t("担当者へ伝えたいこと")}
+                aria-label={t("担当者へ伝えたいメッセージ")}
                 aria-busy={sending}
               />
               <div className="chat-widget-composer-footer">
@@ -367,7 +366,7 @@ export function ChatWidget({
                   <button
                     type="button"
                     className="chat-widget-attach-button"
-                    aria-label="写真を添付する"
+                    aria-label={t("写真を添付する")}
                     disabled={sending}
                     onClick={() => fileInputRef.current?.click()}
                   >
@@ -375,14 +374,14 @@ export function ChatWidget({
                       <path d="M21.44 11.05 12.25 20.24a5.5 5.5 0 0 1-7.78-7.78l9.19-9.19a3.5 3.5 0 0 1 4.95 4.95L9.41 17.41a1.5 1.5 0 0 1-2.12-2.12l8.49-8.49" />
                     </svg>
                   </button>
-                  <small>Enterで改行 · 送信ボタンで送信</small>
+                  <small>{t("Enterで改行 · 送信ボタンで送信")}</small>
                 </div>
                 <button
                   className="message-send-button"
                   type="submit"
                   disabled={sending}
                 >
-                  <span>{sending ? "送信中…" : "送信"}</span>
+                  <span>{sending ? t("送信中…") : t("送信")}</span>
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="m4 4 16 8-16 8 3.2-8L4 4Z" />
                     <path d="M7.2 12H20" />
@@ -391,9 +390,7 @@ export function ChatWidget({
               </div>
             </form>
           ) : (
-            <p className="readonly-preview-note">
-              閲覧専用プレビューではメッセージを送信できません。
-            </p>
+            <p className="readonly-preview-note">{t("閲覧専用プレビューではメッセージを送信できません。")}</p>
           )}
         </section>
       )}
@@ -405,8 +402,8 @@ export function ChatWidget({
           aria-controls={panelId}
           aria-label={
             unreadCount > 0
-              ? "担当者とのメッセージ（未読あり）"
-              : "担当者とのメッセージ"
+              ? t("担当者とのメッセージ（未読あり）")
+              : t("担当者とのメッセージ")
           }
           onClick={() => onOpenChange(true)}
         >
@@ -419,7 +416,7 @@ export function ChatWidget({
             <span className="chat-widget-badge">!</span>
             )}
           </span>
-          <span className="chat-widget-toggle-label">担当者へメッセージ</span>
+          <span className="chat-widget-toggle-label">{t("担当者へメッセージ")}</span>
         </button>
       )}
     </div>

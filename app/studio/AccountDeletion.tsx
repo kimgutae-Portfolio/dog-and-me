@@ -1,5 +1,7 @@
 "use client";
 
+import { useCustomerLanguage } from "../lib/i18n/CustomerLanguage";
+import { studioEnglish } from "../lib/i18n/studio";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../components/AuthProvider";
@@ -7,16 +9,17 @@ import { getSupabaseBrowserClient } from "../lib/supabase/client";
 
 const CONFIRMATION_TEXT = "退会する";
 
-function deletionErrorMessage(code: string) {
-  if (code === "invalid_password") return "現在のパスワードが違います。";
+function deletionErrorMessage(code: string, t: (source: string, ...args: unknown[]) => string) {
+  if (code === "invalid_password") return t("現在のパスワードが違います。");
   if (code === "confirmation_required")
-    return `確認欄に「${CONFIRMATION_TEXT}」と入力してください。`;
+    return t("確認欄に「{}」と入力してください。", t(CONFIRMATION_TEXT));
   if (code === "admin_account_forbidden")
-    return "運営者アカウントはこの画面から削除できません。";
-  return "退会処理を完了できませんでした。時間をおいて、もう一度お試しください。";
+    return t("運営者アカウントはこの画面から削除できません。");
+  return t("退会処理を完了できませんでした。時間をおいて、もう一度お試しください。");
 }
 
 export function AccountDeletion() {
+  const { t, path } = useCustomerLanguage(studioEnglish);
   const router = useRouter();
   const { user, profile, signOut } = useAuth();
   const [open, setOpen] = useState(false);
@@ -62,7 +65,7 @@ export function AccountDeletion() {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ password, confirmation }),
+        body: JSON.stringify({ password, confirmation: confirmation.trim() === t(CONFIRMATION_TEXT) ? CONFIRMATION_TEXT : confirmation }),
       });
       const result = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(result.error || "deletion_failed");
@@ -75,11 +78,11 @@ export function AccountDeletion() {
       } catch {
         await supabase.auth.signOut({ scope: "local" });
       }
-      router.replace("/auth?deleted=1");
+      router.replace(path("/auth?deleted=1"));
       router.refresh();
     } catch (caught) {
       const code = caught instanceof Error ? caught.message : "deletion_failed";
-      setError(deletionErrorMessage(code));
+      setError(deletionErrorMessage(code, t));
       setDeleting(false);
     }
   };
@@ -91,9 +94,7 @@ export function AccountDeletion() {
         type="button"
         onClick={() => setOpen(true)}
         role="menuitem"
-      >
-        会員を退会する
-      </button>
+      >{t("会員を退会する")}</button>
       {open && (
         <div
           className="account-deletion-backdrop"
@@ -113,24 +114,20 @@ export function AccountDeletion() {
               type="button"
               onClick={close}
               disabled={deleting}
-              aria-label="閉じる"
+              aria-label={t("閉じる")}
             >
               ×
             </button>
             <p className="eyebrow">ACCOUNT SETTINGS</p>
-            <h2 id="account-deletion-title">アカウントを削除する</h2>
-            <p id="account-deletion-description">
-              退会すると、WAN MEMORYに保存された注文、文章、写真・映像、メッセージ、専用ホームページを完全に削除します。元に戻すことはできません。
-            </p>
+            <h2 id="account-deletion-title">{t("アカウントを削除する")}</h2>
+            <p id="account-deletion-description">{t("退会すると、WAN MEMORYに保存された注文、文章、写真・映像、メッセージ、専用ホームページを完全に削除します。元に戻すことはできません。")}</p>
             <aside>
-              <strong>同じメールアドレスで、いつでも再登録できます。</strong>
-              <span>
-                再登録後は新しいアカウントとなり、以前のデータは一切引き継がれません。法令上保存が必要な決済記録とStripe側の取引記録は、この削除の対象外です。
-              </span>
+              <strong>{t("同じメールアドレスで、いつでも再登録できます。")}</strong>
+              <span>{t("再登録後は新しいアカウントとなり、以前のデータは一切引き継がれません。法令上保存が必要な決済記録とStripe側の取引記録は、この削除の対象外です。")}</span>
             </aside>
             <form onSubmit={submit}>
               <label>
-                <span>現在のパスワード</span>
+                <span>{t("現在のパスワード")}</span>
                 <input
                   autoFocus
                   required
@@ -141,9 +138,7 @@ export function AccountDeletion() {
                 />
               </label>
               <label>
-                <span>
-                  確認のため「<b>{CONFIRMATION_TEXT}</b>」と入力
-                </span>
+                <span>{t("確認のため「")}<b>{t(CONFIRMATION_TEXT)}</b>{t("」と入力")}</span>
                 <input
                   required
                   autoComplete="off"
@@ -162,19 +157,17 @@ export function AccountDeletion() {
                 disabled={
                   deleting ||
                   !password ||
-                  confirmation.trim() !== CONFIRMATION_TEXT
+                  confirmation.trim() !== t(CONFIRMATION_TEXT)
                 }
               >
-                {deleting ? "すべてのデータを削除しています…" : "退会してデータを削除する"}
+                {deleting ? t("すべてのデータを削除しています…") : t("退会してデータを削除する")}
               </button>
               <button
                 className="auth-text-button"
                 type="button"
                 onClick={close}
                 disabled={deleting}
-              >
-                キャンセル
-              </button>
+              >{t("キャンセル")}</button>
             </form>
           </section>
         </div>

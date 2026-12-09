@@ -1,5 +1,7 @@
 "use client";
 
+import { useCustomerLanguage } from "../lib/i18n/CustomerLanguage";
+import { studioEnglish } from "../lib/i18n/studio";
 import { useEffect, useState } from "react";
 import { isMemoryAddress, memoryAddressPath } from "../lib/memory-address";
 import { getSupabaseBrowserClient } from "../lib/supabase/client";
@@ -19,6 +21,7 @@ const messages: Record<Status, string> = {
 };
 
 export function MemoryAddressForm({ orderId, origin, onSaved }: Props) {
+  const { t } = useCustomerLanguage(studioEnglish);
   const [draft, setDraft] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [saving, setSaving] = useState(false);
@@ -56,7 +59,7 @@ export function MemoryAddressForm({ orderId, origin, onSaved }: Props) {
       } catch { setStatus("error"); }
       finally { setSaving(false); }
     }}>
-      <label htmlFor={`memory-address-${orderId}`}>新しいURLを入力してください</label>
+      <label htmlFor={`memory-address-${orderId}`}>{t("新しいURLを入力してください")}</label>
       <div className={styles.input}>
         <span>/memory/</span>
         <input id={`memory-address-${orderId}`} value={draft} maxLength={40}
@@ -71,12 +74,12 @@ export function MemoryAddressForm({ orderId, origin, onSaved }: Props) {
           }} />
       </div>
       <p id={`memory-address-status-${orderId}`} role="status" className={status === "available" ? styles.available : undefined}>
-        {saved ? "URLを保存しました。表示が更新されない場合は再読み込みしてください。" : messages[status]}
+        {t(saved ? "URLを保存しました。表示が更新されない場合は再読み込みしてください。" : messages[status])}
       </p>
       {isMemoryAddress(draft) && <output className={styles.preview}>{origin}{memoryAddressPath(draft)}</output>}
-      <p id={`memory-address-note-${orderId}`}>メールアドレスや本名を入れる必要はありません。変更できるのは1回だけです。変更前のURLも引き続き使えます。</p>
+      <p id={`memory-address-note-${orderId}`}>{t("メールアドレスや本名を入れる必要はありません。変更できるのは1回だけです。変更前のURLも引き続き使えます。")}</p>
       <button className="button button-primary" type="submit" disabled={status !== "available" || saving || saved}>
-        {saving ? "保存しています…" : "このURLに変更する（1回のみ）"}
+        {t(saving ? "保存しています…" : "このURLに変更する（1回のみ）")}
       </button>
     </form>
   );

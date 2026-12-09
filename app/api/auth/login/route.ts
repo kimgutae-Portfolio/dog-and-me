@@ -1,3 +1,4 @@
+import { customerLocale } from "../../../lib/i18n/locale";
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { sendLoginNotification } from "../../../lib/email/messageNotification";
@@ -29,9 +30,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "server_not_configured" }, { status: 500 });
   }
 
-  let payload: { email?: unknown; password?: unknown };
+  let payload: { email?: unknown; password?: unknown; locale?: unknown };
   try {
-    payload = (await request.json()) as { email?: unknown; password?: unknown };
+    payload = (await request.json()) as { email?: unknown; password?: unknown; locale?: unknown };
   } catch {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
@@ -79,6 +80,7 @@ export async function POST(request: NextRequest) {
   void sendLoginNotification({
     to: data.user?.email ?? email,
     signedInAt,
+    locale: customerLocale(payload.locale),
     idempotencyKey: `login-${data.user?.id ?? email}-${signedInAt.toISOString().slice(0, 13)}`,
   }).catch(() => {});
 

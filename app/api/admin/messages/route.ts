@@ -1,3 +1,4 @@
+import { customerLocale, customerPath } from "../../../lib/i18n/locale";
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { sendCustomerMessageNotification } from "../../../lib/email/messageNotification";
@@ -78,7 +79,7 @@ export async function POST(request: NextRequest) {
   }
 
   const [{ data: order }, { data: latestMessage }] = await Promise.all([
-    userClient.from("orders").select("user_id").eq("id", orderId).maybeSingle(),
+    userClient.from("orders").select("user_id,customer_locale").eq("id", orderId).maybeSingle(),
     userClient
       .from("messages")
       .select("id")
@@ -103,9 +104,12 @@ export async function POST(request: NextRequest) {
   }
 
   const siteOrigin = (process.env.SITE_ORIGIN || DEFAULT_SITE_ORIGIN).replace(/\/+$/, "");
-  const studioUrl = `${siteOrigin}/studio?order=${encodeURIComponent(orderId)}#messages`;
+  const locale = customerLocale(order.customer_locale);
+  const studioPath = customerPath(locale, "/studio");
+  const studioUrl = `${siteOrigin}${studioPath}?order=${encodeURIComponent(orderId)}#messages`;
   const notification = await sendCustomerMessageNotification({
     to: customer.email,
+    locale,
     studioUrl,
     idempotencyKey: `admin-message-${latestMessage?.id ?? `${orderId}-${Date.now()}`}`,
   });

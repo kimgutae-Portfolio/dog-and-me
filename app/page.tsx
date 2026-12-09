@@ -38,7 +38,7 @@ import { getRequestOrigin } from "./lib/site-server";
 export const metadata: Metadata = {
   title: { absolute: `愛犬の動く絵本と専用ホームページ制作｜${SITE_NAME}` },
   description: SITE_DESCRIPTION,
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", languages: { ja: "/", en: "/en" } },
 };
 
 const storyPages = [
@@ -179,7 +179,7 @@ export default async function Home() {
       image: `${origin}/og.png`,
       provider: { "@id": `${origin}/#organization` },
       areaServed: { "@type": "Country", name: "日本" },
-      availableLanguage: "日本語",
+      availableLanguage: ["ja", "en"],
       ...(APPLICATIONS_OPEN
         ? {
             offers: [MEMORY_VIDEO_PRICING, MEMORY_FILM_PRICING].map((pricing) => ({

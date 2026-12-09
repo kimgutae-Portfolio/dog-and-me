@@ -62,6 +62,7 @@ export type MemoryOrder = {
   user_id: string;
   order_number: string;
   plan_id?: MemoryPlanId | null;
+  customer_locale?: "ja" | "en";
   pet_name: string;
   name_kana: string | null;
   breed: string;

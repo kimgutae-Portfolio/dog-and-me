@@ -1,6 +1,10 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Local object URLs need native image previews before upload. */
 
+import { customerPlanName } from "../lib/i18n/locale";
+import { CustomerLanguageLink } from "../components/CustomerLanguageLink";
+import { useCustomerLanguage } from "../lib/i18n/CustomerLanguage";
+import { storyEnglish } from "../lib/i18n/story";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
@@ -228,6 +232,7 @@ const PHOTO_INPUT_ACCEPT =
   "image/jpeg,image/png,image/webp,image/heic,image/heif";
 
 export function StoryWizard() {
+  const { t, locale, path } = useCustomerLanguage(storyEnglish);
   const router = useRouter();
   const { user, profile, loading: authLoading } = useAuth();
   const [step, setStep] = useState(0);
@@ -290,10 +295,10 @@ export function StoryWizard() {
   useEffect(() => {
     if (!authLoading && !user) {
       const nextPlanId = hydrated ? draft.planId : requestedPlanId;
-      const nextPath = nextPlanId ? `/story?plan=${nextPlanId}` : "/story";
-      router.replace(`/auth?${new URLSearchParams({ mode: "signup", next: nextPath })}`);
+      const nextPath = path(nextPlanId ? `/story?plan=${nextPlanId}` : "/story");
+      router.replace(path(`/auth?${new URLSearchParams({ mode: "signup", next: nextPath })}`));
     }
-  }, [authLoading, draft.planId, hydrated, requestedPlanId, router, user]);
+  }, [authLoading, draft.planId, hydrated, path, requestedPlanId, router, user]);
 
   useEffect(() => {
     currentStepRef.current = step;
@@ -359,7 +364,7 @@ export function StoryWizard() {
       if (cancelled) return;
 
       if (draftError) {
-        setDraft(normalizeDraft(localDraft, preferredPetName, undefined, requestedPlanId ?? (!localDraft ? preAuthStart.planId : undefined)));
+        setDraft(normalizeDraft(localDraft, preferredPetName, undefined, requestedPlanId ?? (!localDraft ? preAuthStart.planId ?? (locale === "en" ? "video-only" : undefined) : undefined)));
         setStep(Math.max(0, Math.min(localStep, steps.length - 1)));
         setSaveStatus("error");
         setHydrated(true);
@@ -368,7 +373,7 @@ export function StoryWizard() {
 
       const record = serverDraft as StoryDraftRecord | null;
       if (!record) {
-        const initial = normalizeDraft(localDraft, preferredPetName, undefined, requestedPlanId ?? (!localDraft ? preAuthStart.planId : undefined));
+        const initial = normalizeDraft(localDraft, preferredPetName, undefined, requestedPlanId ?? (!localDraft ? preAuthStart.planId ?? (locale === "en" ? "video-only" : undefined) : undefined));
         const { data: createdId, error: createError } = await supabase.rpc(
           "save_story_draft",
           {
@@ -454,7 +459,7 @@ export function StoryWizard() {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, hydrated, preAuthStart.planId, preferredPetName, requestedPlanId, user]);
+  }, [authLoading, hydrated, locale, preAuthStart.planId, preferredPetName, requestedPlanId, user]);
 
   useEffect(() => {
     if (!hydrated || !user) return;
@@ -594,7 +599,7 @@ export function StoryWizard() {
           };
         }),
       );
-      setPhotoSelectionNotice("お気に入りの写真を自動保存しました。");
+      setPhotoSelectionNotice(t("お気に入りの写真を自動保存しました。"));
     } catch (caught) {
       console.error(caught);
       setPhotoFiles((current) =>
@@ -605,7 +610,7 @@ export function StoryWizard() {
         ),
       );
       setPhotoSelectionNotice(
-        `「${photo.originalName}」を保存できませんでした。写真の「再試行」を押してください。`,
+        t("「{}」を保存できませんでした。写真の「再試行」を押してください。", photo.originalName),
       );
     }
   };
@@ -620,7 +625,7 @@ export function StoryWizard() {
     if (!accepted.length) {
       if (incoming.length)
         setPhotoSelectionNotice(
-          `写真は全体で最大${MAX_TOTAL_PHOTOS}枚までです。`,
+          t("写真は全体で最大{}枚までです。", MAX_TOTAL_PHOTOS),
         );
       return [];
     }
@@ -636,8 +641,8 @@ export function StoryWizard() {
     }));
     setPhotoSelectionNotice(
       accepted.length < incoming.length
-        ? `写真は全体で最大${MAX_TOTAL_PHOTOS}枚までです。超えた分は追加されていません。`
-        : "写真を安全に自動保存しています…",
+        ? t("写真は全体で最大{}枚までです。超えた分は追加されていません。", MAX_TOTAL_PHOTOS)
+        : t("写真を安全に自動保存しています…"),
     );
     setPhotoFiles((prev) => [...prev, ...additions]);
     additions.forEach((photo, index) => {
@@ -657,7 +662,7 @@ export function StoryWizard() {
     const room = MAX_PHOTOS_PER_MEMORY - memory.photoKeys.length;
     if (room <= 0) {
       setPhotoSelectionNotice(
-        `この思い出の写真は${MAX_PHOTOS_PER_MEMORY}枚までです。`,
+        t("この思い出の写真は{}枚までです。", MAX_PHOTOS_PER_MEMORY),
       );
       return;
     }
@@ -697,7 +702,7 @@ export function StoryWizard() {
       } catch (caught) {
         console.error(caught);
         setPhotoSelectionNotice(
-          "写真を削除できませんでした。通信状態をご確認のうえ、もう一度お試しください。",
+          t("写真を削除できませんでした。通信状態をご確認のうえ、もう一度お試しください。"),
         );
         return;
       }
@@ -714,7 +719,7 @@ export function StoryWizard() {
       })),
     }));
     setPhotoSelectionNotice(
-      "写真を削除しました。各物語には少なくとも1枚の写真が必要です。",
+      t("写真を削除しました。各物語には少なくとも1枚の写真が必要です。"),
     );
   };
 
@@ -767,7 +772,7 @@ export function StoryWizard() {
     if (unsavedPhotoCount > 0)
       missing.push({
         key: "photoUploads",
-        label: `写真の自動保存完了（未完了${unsavedPhotoCount}枚）`,
+        label: t("写真の自動保存完了（未完了{}枚）", unsavedPhotoCount),
         step: 1,
       });
     if (
@@ -776,7 +781,7 @@ export function StoryWizard() {
     )
       missing.push({
         key: "memories",
-        label: `物語の数（${MAX_MEMORY_COUNT}つ）`,
+        label: t("物語の数（{}つ）", MAX_MEMORY_COUNT),
         step: 1,
       });
     draft.memories.forEach((memory, index) => {
@@ -784,19 +789,19 @@ export function StoryWizard() {
       if (!memory.title.trim())
         missing.push({
           key: `memory-${memory.clientKey}-title`,
-          label: `思い出${number}のタイトル`,
+          label: t("思い出{}のタイトル", number),
           step: 1,
         });
       if (!memory.description.trim())
         missing.push({
           key: `memory-${memory.clientKey}-description`,
-          label: `思い出${number}の詳しい内容`,
+          label: t("思い出{}の詳しい内容", number),
           step: 1,
         });
       if (memory.photoKeys.length < 1)
         missing.push({
           key: `memory-${memory.clientKey}-photo`,
-          label: `物語${number}の場面写真（1枚以上）`,
+          label: t("物語{}の場面写真（1枚以上）", number),
           step: 1,
         });
     });
@@ -827,7 +832,7 @@ export function StoryWizard() {
         step: 2,
       });
     return missing;
-  }, [draft, unsavedPhotoCount]);
+  }, [draft, t, unsavedPhotoCount]);
 
   const currentStepMissingFields = useMemo(
     () => missingFields.filter((item) => item.step === step),
@@ -845,7 +850,7 @@ export function StoryWizard() {
     if (currentStepMissingFields.length > 0) {
       setStepValidationAttempted(true);
       setError(
-        "このステップの必須項目をすべて入力してください。未入力の内容を下に表示しています。",
+        t("このステップの必須項目をすべて入力してください。未入力の内容を下に表示しています。"),
       );
       if (step === 1) {
         const firstIncompleteMemory = draft.memories.find(
@@ -873,19 +878,19 @@ export function StoryWizard() {
   const submit = async () => {
     if (missingFields.length > 0) {
       setError(
-        "必須項目がまだ入力されていません。画面内の一覧から入力する項目を選んでください。",
+        t("必須項目がまだ入力されていません。画面内の一覧から入力する項目を選んでください。"),
       );
       window.requestAnimationFrame(() => errorSummaryRef.current?.focus());
       return;
     }
     if (!user) {
-      const nextPath = `/story?plan=${draft.planId}`;
-      router.push(`/auth?${new URLSearchParams({ mode: "signup", next: nextPath })}`);
+      const nextPath = path(`/story?plan=${draft.planId}`);
+      router.push(path(`/auth?${new URLSearchParams({ mode: "signup", next: nextPath })}`));
       return;
     }
     if (!draftId) {
       setError(
-        "下書きの保存を確認できませんでした。通信状態をご確認のうえ、ページを再読み込みしてください。",
+        t("下書きの保存を確認できませんでした。通信状態をご確認のうえ、ページを再読み込みしてください。"),
       );
       return;
     }
@@ -904,6 +909,7 @@ export function StoryWizard() {
         .join("\n\n");
       const orderPayload = {
         plan_id: draft.planId,
+        customer_locale: locale,
         pet_name: draft.petName,
         name_kana: draft.nameKana,
         breed: draft.breed,
@@ -964,7 +970,7 @@ export function StoryWizard() {
         if (orderError) throw orderError;
         const created = Array.isArray(data) ? data[0] : data;
         if (!created?.order_id)
-          throw new Error("注文番号を作成できませんでした。");
+          throw new Error(t("注文番号を作成できませんでした。"));
         orderId = created.order_id;
         setPendingOrderId(orderId);
         window.localStorage.setItem("wan-memory-pending-order-id", orderId);
@@ -1004,7 +1010,7 @@ export function StoryWizard() {
           },
         );
         if (memoryError || !memoryId)
-          throw memoryError || new Error("思い出を保存できませんでした。");
+          throw memoryError || new Error(t("思い出を保存できませんでした。"));
         memoryIds.set(memory.clientKey, memoryId as string);
       }
 
@@ -1020,19 +1026,19 @@ export function StoryWizard() {
         asset_id: string;
       }>;
       if (promoted.length !== photoFiles.length)
-        throw new Error("自動保存した写真をすべて確認できませんでした。");
+        throw new Error(t("自動保存した写真をすべて確認できませんでした。"));
       const assetIdByPhotoKey = new Map(
         promoted.map((photo) => [photo.client_key, photo.asset_id]),
       );
       const requiredAssetId = (photoKey: string) => {
         const id = assetIdByPhotoKey.get(photoKey);
-        if (!id) throw new Error("選んだ写真を確認できませんでした。");
+        if (!id) throw new Error(t("選んだ写真を確認できませんでした。"));
         return id;
       };
 
       for (const memory of draft.memories) {
         const memoryId = memoryIds.get(memory.clientKey);
-        if (!memoryId) throw new Error("思い出を確認できませんでした。");
+        if (!memoryId) throw new Error(t("思い出を確認できませんでした。"));
         const { error: linkError } = await supabase.rpc(
           "assign_memory_photos",
           {
@@ -1079,13 +1085,13 @@ export function StoryWizard() {
       window.localStorage.removeItem(`wan-memory-story-draft-${user.id}`);
       window.localStorage.removeItem("wan-memory-pending-order-id");
       window.sessionStorage.removeItem(STORY_START_STORAGE_KEY);
-      router.push(`/studio?received=1&order=${orderId}`);
+      router.push(path(`/studio?received=1&order=${orderId}`));
     } catch (caught) {
       console.error(caught);
       const message =
         caught instanceof Error && /[ぁ-んァ-ヶ一-龠]/.test(caught.message)
           ? caught.message
-          : "受付を完了できませんでした。通信状態をご確認のうえ、もう一度お試しください。";
+          : t("受付を完了できませんでした。通信状態をご確認のうえ、もう一度お試しください。");
       setError(message);
       setSubmitting(false);
       window.requestAnimationFrame(() => errorSummaryRef.current?.focus());
@@ -1093,12 +1099,12 @@ export function StoryWizard() {
   };
 
   if (!hydrated || authLoading || !user)
-    return <div className="wizard-loading">思い出の続きを準備しています…</div>;
+    return <div className="wizard-loading">{t("思い出の続きを準備しています…")}</div>;
 
   return (
     <main className="wizard-page">
       <header className="wizard-header">
-        <Link className="brand" href="/" aria-label="WAN MEMORY トップへ">
+        <Link className="brand" href={path("/")} aria-label={t("WAN MEMORY トップへ")}>
           <span className="brand-mark" aria-hidden="true">
             WM
           </span>
@@ -1111,14 +1117,15 @@ export function StoryWizard() {
             className={saveStatus === "saved" ? "save-dot active" : "save-dot"}
           />
           {saveStatus === "saving"
-            ? "自動保存中…"
+            ? t("自動保存中…")
             : saveStatus === "saved"
-              ? "写真と入力内容を保存しました"
+              ? t("写真と入力内容を保存しました")
               : saveStatus === "error"
-                ? "保存できません。通信をご確認ください"
-                : "入力内容は自動保存されます"}
+                ? t("保存できません。通信をご確認ください")
+                : t("入力内容は自動保存されます")}
         </div>
-        <Link className="wizard-close" href="/" aria-label="入力を閉じる">
+        <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} className="customer-language-link" />
+        <Link className="wizard-close" href={path("/")} aria-label={t("入力を閉じる")}>
           ×
         </Link>
       </header>
@@ -1134,16 +1141,14 @@ export function StoryWizard() {
                 className={
                   index === step ? "active" : index < step ? "done" : ""
                 }
-                key={label}
+                key={t(label)}
               >
                 <span>{index < step ? "✓" : index + 1}</span>
-                {label}
+                {t(label)}
               </li>
             ))}
           </ol>
-          <blockquote>
-            「きれいに書こうとしなくて大丈夫です。覚えているままを聞かせてください。」
-          </blockquote>
+          <blockquote>{t("「きれいに書こうとしなくて大丈夫です。覚えているままを聞かせてください。」")}</blockquote>
         </aside>
 
         <section
@@ -1155,13 +1160,13 @@ export function StoryWizard() {
             <aside className="draft-restored-notice" role="status">
               <span aria-hidden="true">✓</span>
               <div>
-                <strong>前回の続きから再開しました。</strong>
-                <small>入力内容と写真は保存されています。</small>
+                <strong>{t("前回の続きから再開しました。")}</strong>
+                <small>{t("入力内容と写真は保存されています。")}</small>
               </div>
               <button
                 type="button"
                 onClick={() => setRestored(false)}
-                aria-label="再開のお知らせを閉じる"
+                aria-label={t("再開のお知らせを閉じる")}
               >
                 ×
               </button>
@@ -1170,15 +1175,13 @@ export function StoryWizard() {
           <div className="step-count">
             STEP {String(step + 1).padStart(2, "0")} /{" "}
             {String(steps.length).padStart(2, "0")}{" "}
-            <strong>{steps[step]}</strong>
+            <strong>{t(steps[step])}</strong>
           </div>
           {step === 0 && (
             <div className="wizard-panel">
               <p className="eyebrow">ABOUT YOUR DOG</p>
-              <h1 id="step-title">その子のことを教えてください。</h1>
-              <p className="step-lead">
-                「必須」と表示された項目をすべて入力すると、次のステップへ進めます。
-              </p>
+              <h1 id="step-title">{t("その子のことを教えてください。")}</h1>
+              <p className="step-lead">{t("「必須」と表示された項目をすべて入力すると、次のステップへ進めます。")}</p>
               <MemoryPlanChoice
                 planId={draft.planId}
                 onChange={updatePlan}
@@ -1186,52 +1189,47 @@ export function StoryWizard() {
               />
               <div className="form-grid">
                 <label>
-                  <span>
-                    お名前 <em>必須</em>
+                  <span>{t("お名前 ")}<em>{t("必須")}</em>
                   </span>
                   <input
                     required
                     value={draft.petName}
                     onChange={(event) => update("petName", event.target.value)}
-                    placeholder="例：ひなた"
+                    placeholder={t("例：ひなた")}
                   />
                 </label>
                 <label>
-                  <span>
-                    お名前の読み方 <small>任意</small>
+                  <span>{t("お名前の読み方 ")}<small>{t("任意")}</small>
                   </span>
                   <input
                     value={draft.nameKana}
                     onChange={(event) => update("nameKana", event.target.value)}
-                    placeholder="例：ひなた"
+                    placeholder={t("例：ひなた")}
                   />
                 </label>
                 <label>
-                  <span>
-                    犬種 <em>必須</em>
+                  <span>{t("犬種 ")}<em>{t("必須")}</em>
                   </span>
                   <input
                     required
                     value={draft.breed}
                     onChange={(event) => update("breed", event.target.value)}
-                    placeholder="例：柴犬"
+                    placeholder={t("例：柴犬")}
                   />
                 </label>
                 <label>
-                  <span>
-                    年齢 <em>必須</em>
+                  <span>{t("年齢 ")}<em>{t("必須")}</em>
                   </span>
                   <input
                     required
                     value={draft.age}
                     onChange={(event) => update("age", event.target.value)}
-                    placeholder="例：4歳 / 推定3歳"
+                    placeholder={t("例：4歳 / 推定3歳")}
                   />
                 </label>
               </div>
               <fieldset className="chip-field">
-                <legend>
-                  どんな性格ですか？ <small>1つ以上・必須</small>
+                <legend>{t("どんな性格ですか？ ")}<small>{t("1つ以上・必須")}</small>
                 </legend>
                 <div>
                   {personalities.map((personality) => (
@@ -1245,7 +1243,7 @@ export function StoryWizard() {
                       onClick={() => togglePersonality(personality)}
                       key={personality}
                     >
-                      {personality}
+                      {t(personality)}
                       <span aria-hidden="true">＋</span>
                     </button>
                   ))}
@@ -1257,10 +1255,8 @@ export function StoryWizard() {
           {step === 1 && (
             <div className="wizard-panel">
               <p className="eyebrow">STORIES & PHOTOS</p>
-              <h1 id="step-title">物語にしたい日と、その日の一枚。</h1>
-              <p className="step-lead">
-                五つの思い出が、その子だけの物語になります。いちばん心に浮かぶ出来事から、最初の一場面をつくっていきましょう。
-              </p>
+              <h1 id="step-title">{t("物語にしたい日と、その日の一枚。")}</h1>
+              <p className="step-lead">{t("五つの思い出が、その子だけの物語になります。いちばん心に浮かぶ出来事から、最初の一場面をつくっていきましょう。")}</p>
               <aside
                 className={
                   completedMemoryCount > 0
@@ -1273,29 +1269,27 @@ export function StoryWizard() {
                   <span>{completedMemoryCount > 0 ? "FIRST MEMORY SAVED" : "START WITH ONE MEMORY"}</span>
                   <strong>
                     {completedMemoryCount > 0
-                      ? "いいスタートです。次の思い出へ進みましょう。"
-                      : "最初の一場面から、物語を始めましょう。"}
+                      ? t("いいスタートです。次の思い出へ進みましょう。")
+                      : t("最初の一場面から、物語を始めましょう。")}
                   </strong>
                   <p>
                     {completedMemoryCount > 0
-                      ? `五つのうち${completedMemoryCount}つが完成しました。思い出が重なるたび、物語の輪郭が見えてきます。`
-                      : "まず写真を1枚選び、写真を見ながらタイトルと覚えていることを書いてみましょう。"}
+                      ? t("五つのうち{}つが完成しました。思い出が重なるたび、物語の輪郭が見えてきます。", completedMemoryCount)
+                      : t("まず写真を1枚選び、写真を見ながらタイトルと覚えていることを書いてみましょう。")}
                   </p>
                   {completedMemoryCount > 0 && (
-                    <Link className="first-memory-save-exit" href="/">
-                      ここまでを保存して、あとで続ける
-                    </Link>
+                    <Link className="first-memory-save-exit" href={path("/")}>{t("ここまでを保存して、あとで続ける")}</Link>
                   )}
                 </div>
-                <div className="first-memory-progress" aria-label={`思い出 ${completedMemoryCount} / ${draft.memories.length} 完了`}>
+                <div className="first-memory-progress" aria-label={t("思い出 {} / {} 完了", completedMemoryCount, draft.memories.length)}>
                   <strong>{completedMemoryCount}</strong>
-                  <span>/ {draft.memories.length} 完了</span>
+                  <span>/ {draft.memories.length}{t(" 完了")}</span>
                   <i><b style={{ width: `${(completedMemoryCount / draft.memories.length) * 100}%` }} /></i>
                 </div>
               </aside>
               {photoSelectionNotice && (
                 <aside className="photo-selection-feedback" role="status">
-                  <strong>写真を更新しました。</strong>
+                  <strong>{t("写真を更新しました。")}</strong>
                   <span>{photoSelectionNotice}</span>
                 </aside>
               )}
@@ -1303,7 +1297,7 @@ export function StoryWizard() {
                 className="memory-writing-guide"
               >
                 <summary>
-                  <span><small>WRITING GUIDE</small><strong>書き方に迷ったら、例を見る</strong></span>
+                  <span><small>WRITING GUIDE</small><strong>{t("書き方に迷ったら、例を見る")}</strong></span>
                   <i aria-hidden="true">＋</i>
                 </summary>
                 <div className="memory-writing-guide-content">
@@ -1311,34 +1305,26 @@ export function StoryWizard() {
                   <li>
                     <span>01</span>
                     <div>
-                      <strong>ひとつの出来事に絞る</strong>
-                      <p>
-                        「旅行」だけではなく「海辺で初めて波を見た日」のように、ひとつの出来事として教えてください。そこから複数の場面をご提案します。
-                      </p>
+                      <strong>{t("ひとつの出来事に絞る")}</strong>
+                      <p>{t("「旅行」だけではなく「海辺で初めて波を見た日」のように、ひとつの出来事として教えてください。そこから複数の場面をご提案します。")}</p>
                     </div>
                   </li>
                   <li>
                     <span>02</span>
                     <div>
-                      <strong>その子らしい反応を書く</strong>
-                      <p>
-                        走った、立ち止まった、少し怖がったなど、ご家族が覚えている表情やしぐさを含めてください。
-                      </p>
+                      <strong>{t("その子らしい反応を書く")}</strong>
+                      <p>{t("走った、立ち止まった、少し怖がったなど、ご家族が覚えている表情やしぐさを含めてください。")}</p>
                     </div>
                   </li>
                   <li>
                     <span>03</span>
                     <div>
-                      <strong>その日の気持ちを添える</strong>
-                      <p>
-                        うれしかった、笑ってしまった、成長を感じた。ご家族の気持ちが物語の文章になります。
-                      </p>
+                      <strong>{t("その日の気持ちを添える")}</strong>
+                      <p>{t("うれしかった、笑ってしまった、成長を感じた。ご家族の気持ちが物語の文章になります。")}</p>
                     </div>
                   </li>
                   </ol>
-                  <p>
-                    例：「去年の春、家族になって初めて桜の道を歩きました。ミルは舞う花びらを見上げ、知らない季節を一つずつ覚えているようでした。」
-                  </p>
+                  <p>{t("例：「去年の春、家族になって初めて桜の道を歩きました。ミルは舞う花びらを見上げ、知らない季節を一つずつ覚えているようでした。」")}</p>
                 </div>
               </details>
               <div className="memory-entry-list">
@@ -1384,15 +1370,15 @@ export function StoryWizard() {
                             {draft.memories.length}
                           </span>
                           <strong>
-                            {memory.title.trim() || `思い出 ${index + 1}`}
+                            {memory.title.trim() || t("思い出 {}", index + 1)}
                           </strong>
                         </span>
                         <span className="memory-entry-status">
                           {complete
-                            ? "入力完了 ✓"
+                            ? t("入力完了 ✓")
                             : expanded
-                              ? "入力中"
-                              : "入力する"}
+                              ? t("入力中")
+                              : t("入力する")}
                         </span>
                         <span
                           className={
@@ -1412,8 +1398,7 @@ export function StoryWizard() {
                         >
                           <div className="memory-entry-fields">
                             <label className="wide">
-                              <span>
-                                思い出のタイトル <em>必須</em>
+                              <span>{t("思い出のタイトル ")}<em>{t("必須")}</em>
                               </span>
                               <input
                                 required
@@ -1426,12 +1411,11 @@ export function StoryWizard() {
                                     event.target.value,
                                   )
                                 }
-                                placeholder="例：はじめて海を見た日"
+                                placeholder={t("例：はじめて海を見た日")}
                               />
                             </label>
                             <label>
-                              <span>
-                                いつ頃ですか？ <small>任意</small>
+                              <span>{t("いつ頃ですか？ ")}<small>{t("任意")}</small>
                               </span>
                               <input
                                 value={memory.whenText}
@@ -1443,12 +1427,11 @@ export function StoryWizard() {
                                     event.target.value,
                                   )
                                 }
-                                placeholder="例：2025年の春 / 3歳の頃"
+                                placeholder={t("例：2025年の春 / 3歳の頃")}
                               />
                             </label>
                             <label>
-                              <span>
-                                どこでの思い出ですか？ <small>任意</small>
+                              <span>{t("どこでの思い出ですか？ ")}<small>{t("任意")}</small>
                               </span>
                               <input
                                 value={memory.location}
@@ -1460,13 +1443,12 @@ export function StoryWizard() {
                                     event.target.value,
                                   )
                                 }
-                                placeholder="例：いつもの公園、家のリビング"
+                                placeholder={t("例：いつもの公園、家のリビング")}
                               />
                             </label>
                             <label className="wide">
-                              <span>
-                                そのときのことを詳しく教えてください{" "}
-                                <em>必須</em>
+                              <span>{t("そのときのことを詳しく教えてください")}{" "}
+                                <em>{t("必須")}</em>
                               </span>
                               <textarea
                                 required
@@ -1480,7 +1462,7 @@ export function StoryWizard() {
                                     event.target.value,
                                   )
                                 }
-                                placeholder="誰と、どんな時間を過ごし、何が心に残っていますか？ その子の表情やしぐさ（走った、振り返った、首をかしげたなど）も一緒に書いていただくと、場面づくりの参考になります。"
+                                placeholder={t("誰と、どんな時間を過ごし、何が心に残っていますか？ その子の表情やしぐさ（走った、振り返った、首をかしげたなど）も一緒に書いていただくと、場面づくりの参考になります。")}
                               />
                               <small
                                 className={
@@ -1489,23 +1471,18 @@ export function StoryWizard() {
                                     : "field-count"
                                 }
                               >
-                                {memory.description.trim().length}文字
-                              </small>
+                                {memory.description.trim().length}{t("文字")}</small>
                             </label>
                           </div>
                           <fieldset className="memory-photo-linker">
-                            <legend>
-                              この物語の場面写真 <em>1枚必須・最大3枚</em>
+                            <legend>{t("この物語の場面写真 ")}<em>{t("1枚必須・最大3枚")}</em>
                             </legend>
-                            <p>
-                              先に写真を選ぶと、その日のことを思い出しながら書きやすくなります。最終的にどの写真を制作の基準にするかは、担当者がすべて確認して選びます。
-                            </p>
+                            <p>{t("先に写真を選ぶと、その日のことを思い出しながら書きやすくなります。最終的にどの写真を制作の基準にするかは、担当者がすべて確認して選びます。")}</p>
                             <button
                               className="memory-photo-guide-button"
                               type="button"
                               onClick={() => setPhotoGuideReviewOpen(true)}
-                            >
-                              写真選びの注意を見る <span aria-hidden="true">→</span>
+                            >{t("写真選びの注意を見る ")}<span aria-hidden="true">→</span>
                             </button>
                             <div className="memory-photo-grid">
                               {memory.photoKeys.map((photoKey, photoIndex) => {
@@ -1525,33 +1502,26 @@ export function StoryWizard() {
                                     >
                                       <img
                                         src={photo.previewUrl}
-                                        alt={`${memory.title.trim() || `思い出 ${index + 1}`}の写真 ${photoIndex + 1}`}
+                                        alt={t("{}の写真 {}", memory.title.trim() || `思い出 ${index + 1}`, photoIndex + 1)}
                                         loading="lazy"
                                       />
-                                      <span>大きく見る</span>
+                                      <span>{t("大きく見る")}</span>
                                     </button>
                                     <div>
-                                      <strong className="memory-photo-role">
-                                        写真 {photoIndex + 1}
+                                      <strong className="memory-photo-role">{t("写真 ")}{photoIndex + 1}
                                       </strong>
                                       {photo.status === "uploading" && (
-                                        <em className="photo-save-state">
-                                          保存中…
-                                        </em>
+                                        <em className="photo-save-state">{t("保存中…")}</em>
                                       )}
                                       {photo.status === "saved" && (
-                                        <em className="photo-save-state saved">
-                                          保存済み ✓
-                                        </em>
+                                        <em className="photo-save-state saved">{t("保存済み ✓")}</em>
                                       )}
                                       {photo.status === "error" && (
                                         <button
                                           type="button"
                                           className="photo-retry-button"
                                           onClick={() => retryPhoto(photoKey)}
-                                        >
-                                          再試行
-                                        </button>
+                                        >{t("再試行")}</button>
                                       )}
                                       <button
                                         type="button"
@@ -1559,9 +1529,7 @@ export function StoryWizard() {
                                         onClick={() =>
                                           void removePhoto(photoKey)
                                         }
-                                      >
-                                        削除
-                                      </button>
+                                      >{t("削除")}</button>
                                     </div>
                                   </article>
                                 );
@@ -1583,11 +1551,11 @@ export function StoryWizard() {
                                   >
                                     ＋
                                   </span>
-                                  <strong>写真を追加</strong>
+                                  <strong>{t("写真を追加")}</strong>
                                   <small>
                                     {memory.photoKeys.length === 0
-                                      ? "まず1枚だけ選んでください"
-                                      : "別の表情や場面も追加できます"}
+                                      ? t("まず1枚だけ選んでください")
+                                      : t("別の表情や場面も追加できます")}
                                   </small>
                                 </button>
                               )}
@@ -1604,8 +1572,7 @@ export function StoryWizard() {
                             />
                             <strong className="memory-photo-count">
                               {memory.photoKeys.length} /{" "}
-                              {MAX_PHOTOS_PER_MEMORY}枚
-                            </strong>
+                              {MAX_PHOTOS_PER_MEMORY}{t("枚")}</strong>
                           </fieldset>
                         </div>
                       )}
@@ -1614,29 +1581,23 @@ export function StoryWizard() {
                 })}
               </div>
               <div className="memory-entry-add">
-                <p>
-                  完成映像は、はじまり・5つの物語・おわりのメッセージで構成します。
-                  <br />
-                  入力できた物語：
-                  {completedMemoryCount} /{" "}
-                  {draft.memories.length}項目 · 写真{totalLinkedPhotoCount}枚
-                  <br />
+                <p>{t("完成映像は、はじまり・5つの物語・おわりのメッセージで構成します。")}<br />{t("入力できた物語：")}{completedMemoryCount} /{" "}
+                  {draft.memories.length}{t("項目 · 写真")}{totalLinkedPhotoCount}{t("枚")}<br />
                   {allMemoryEntriesComplete
-                    ? "すべて入力できました。このまま確認へ進めます。"
-                    : "各物語の文章と写真1枚がそろうと入力完了になります。書きやすいものから進めてください。"}
+                    ? t("すべて入力できました。このまま確認へ進めます。")
+                    : t("各物語の文章と写真1枚がそろうと入力完了になります。書きやすいものから進めてください。")}
                 </p>
               </div>
               <div className="stacked-fields memory-ending-fields">
                 <label>
-                  <span>
-                    その子へ伝えたいこと <em>必須</em>
+                  <span>{t("その子へ伝えたいこと ")}<em>{t("必須")}</em>
                   </span>
                   <textarea
                     required
                     rows={3}
                     value={draft.message}
                     onChange={(event) => update("message", event.target.value)}
-                    placeholder="映像の最後に残したい言葉"
+                    placeholder={t("映像の最後に残したい言葉")}
                   />
                 </label>
               </div>
@@ -1646,84 +1607,76 @@ export function StoryWizard() {
           {step === 2 && (
             <div className="wizard-panel">
               <p className="eyebrow">REVIEW</p>
-              <h1 id="step-title">ありがとうございます。</h1>
-              <p className="step-lead">
-                まずは相談受付としてお預かりします。決済は内容と納期をご確認いただいた後です。
-              </p>
+              <h1 id="step-title">{t("ありがとうございます。")}</h1>
+              <p className="step-lead">{t("まずは相談受付としてお預かりします。決済は内容と納期をご確認いただいた後です。")}</p>
               <div className="review-card">
                 <div className="review-title">
                   <span className="brand-mark" aria-hidden="true">
                     WM
                   </span>
                   <div>
-                    <strong>{draft.petName || "愛犬"}ちゃんの動く絵本</strong>
+                    <strong>{draft.petName || t("愛犬")}{t("ちゃんの動く絵本")}</strong>
                     <small>
-                      {FIXED_FILM_PURPOSE_LABEL}・{FIXED_FILM_STYLE}
+                      {t(FIXED_FILM_PURPOSE_LABEL)}・{FIXED_FILM_STYLE}
                     </small>
                   </div>
                 </div>
                 <section className="review-section">
                   <header>
-                    <h2>基本情報</h2>
-                    <button type="button" onClick={() => goToStep(0)}>
-                      修正する
-                    </button>
+                    <h2>{t("基本情報")}</h2>
+                    <button type="button" onClick={() => goToStep(0)}>{t("修正する")}</button>
                   </header>
                   <dl>
                     <div>
-                      <dt>お名前</dt>
-                      <dd>{draft.petName || "未入力"}</dd>
+                      <dt>{t("お名前")}</dt>
+                      <dd>{draft.petName || t("未入力")}</dd>
                     </div>
                     <div>
-                      <dt>犬種・年齢</dt>
+                      <dt>{t("犬種・年齢")}</dt>
                       <dd>
                         {[draft.breed, draft.age].filter(Boolean).join(" / ") ||
-                          "未入力"}
+                          t("未入力")}
                       </dd>
                     </div>
                     <div>
-                      <dt>性格</dt>
-                      <dd>{draft.personality.join("、") || "未入力"}</dd>
+                      <dt>{t("性格")}</dt>
+                      <dd>{draft.personality.map((item) => t(item)).join(locale === "en" ? ", " : "、") || t("未入力")}</dd>
                     </div>
                     <div>
-                      <dt>映像の目的</dt>
-                      <dd>{FIXED_FILM_PURPOSE_LABEL}</dd>
+                      <dt>{t("映像の目的")}</dt>
+                      <dd>{t(FIXED_FILM_PURPOSE_LABEL)}</dd>
                     </div>
                   </dl>
                 </section>
                 <section className="review-section">
                   <header>
-                    <h2>物語と場面写真</h2>
-                    <button type="button" onClick={() => goToStep(1)}>
-                      修正する
-                    </button>
+                    <h2>{t("物語と場面写真")}</h2>
+                    <button type="button" onClick={() => goToStep(1)}>{t("修正する")}</button>
                   </header>
                   <div className="review-memory-list">
                     {draft.memories.map((memory, index) => (
                       <article key={memory.clientKey}>
                         <span>{String(index + 1).padStart(2, "0")}</span>
                         <div>
-                          <strong>{memory.title || "タイトル未入力"}</strong>
+                          <strong>{memory.title || t("タイトル未入力")}</strong>
                           <div className="review-memory-photos">
                             {memory.photoKeys.map((photoKey, photoIndex) => {
                               const photo = photoByKey.get(photoKey);
                               return photo ? (
                                 <img
                                   src={photo.previewUrl}
-                                  alt={`${memory.title || `物語 ${index + 1}`}の写真 ${photoIndex + 1}`}
+                                  alt={t("{}の写真 {}", memory.title || `物語 ${index + 1}`, photoIndex + 1)}
                                   key={photoKey}
                                 />
                               ) : null;
                             })}
                           </div>
                           <p>
-                            {memory.description || "詳しい内容が未入力です。"}
+                            {memory.description || t("詳しい内容が未入力です。")}
                           </p>
                           <small>
-                            {memory.whenText || "時期未入力"} ·{" "}
-                            {memory.location || "場所未入力"} · 写真
-                            {memory.photoKeys.length}枚
-                          </small>
+                            {memory.whenText || t("時期未入力")} ·{" "}
+                            {memory.location || t("場所未入力")}{t(" · 写真")}{memory.photoKeys.length}{t("枚")}</small>
                         </div>
                       </article>
                     ))}
@@ -1731,67 +1684,51 @@ export function StoryWizard() {
                 </section>
                 <section className="review-section">
                   <header>
-                    <h2>仕上がり</h2>
-                    <button type="button" onClick={() => goToStep(0)}>
-                      プランを変更する
-                    </button>
+                    <h2>{t("仕上がり")}</h2>
+                    <button type="button" onClick={() => goToStep(0)}>{t("プランを変更する")}</button>
                   </header>
                   <dl>
                     <div>
-                      <dt>映像の仕様</dt>
-                      <dd>
-                        約40秒・{FIXED_ASPECT_RATIO}・{FIXED_FILM_STYLE}
-                        <br />
-                        BGMと場面ごとの物語字幕は担当ディレクターが整えます
-                      </dd>
+                      <dt>{t("映像の仕様")}</dt>
+                      <dd>{t("約40秒・")}{t(FIXED_ASPECT_RATIO)}・{FIXED_FILM_STYLE}
+                        <br />{t("BGMと場面ごとの物語字幕は担当ディレクターが整えます")}</dd>
                     </div>
                     <div>
-                      <dt>プラン</dt>
-                      <dd>{selectedPlan.name}</dd>
+                      <dt>{t("プラン")}</dt>
+                      <dd>{customerPlanName(selectedPlan, locale)}</dd>
                     </div>
                     <div>
-                      <dt>料金</dt>
+                      <dt>{t("料金")}</dt>
                       <dd className="review-monitor-price">
                         <strong>
-                          ¥{formatYen(selectedPlan.price)}（税込）
-                        </strong>
-                        <small>
-                          内容・納期・キャンセル条件をご確認後、お支払いへ進みます
-                        </small>
+                          ¥{formatYen(selectedPlan.price)}{t("（税込）")}</strong>
+                        <small>{t("内容・納期・キャンセル条件をご確認後、お支払いへ進みます")}</small>
                       </dd>
                     </div>
                     <div>
-                      <dt>物語案</dt>
-                      <dd>2案から1案を選択</dd>
+                      <dt>{t("物語案")}</dt>
+                      <dd>{t("2案から1案を選択")}</dd>
                     </div>
                     <div>
-                      <dt>お届け内容</dt>
+                      <dt>{t("お届け内容")}</dt>
                       <dd>{selectedPlan.includesWebsite
-                        ? "完成動画・絵本ページ5枚・専用ホームページ・ミニキャラクター・LINEスタンプ8種類"
-                        : "完成動画1本（MP4データ）。スマートフォンやパソコンに保存できます。"}</dd>
+                        ? t("完成動画・絵本ページ5枚・専用ホームページ・ミニキャラクター・LINEスタンプ8種類")
+                        : t("完成動画1本（MP4データ）。スマートフォンやパソコンに保存できます。")}</dd>
                     </div>
                     <div>
-                      <dt>確認・修正</dt>
-                      <dd>動画化前の絵と文章を確認・合計2場面まで修正。完成映像は合計1場面まで修正できます。</dd>
+                      <dt>{t("確認・修正")}</dt>
+                      <dd>{t("動画化前の絵と文章を確認・合計2場面まで修正。完成映像は合計1場面まで修正できます。")}</dd>
                     </div>
                   </dl>
                 </section>
               </div>
               <aside className="review-payment-summary">
-                <strong>物語案を選んだあとにお支払い</strong>
-                <p>
-                  送信後は、担当者が写真とお話を確認します。2つの物語案が届くまで、追加の操作はせずお待ちください。ご提案が届くと、制作室で「物語案を選ぶ」ステップが開きます。1案を選び、確定料金・予定納期・キャンセル条件をご確認いただくと、カード決済へ進めます。必要な素材と決済の確認後、通常3〜5日でオンライン納品します。
-                </p>
+                <strong>{t("物語案を選んだあとにお支払い")}</strong>
+                <p>{t("送信後は、担当者が写真とお話を確認します。2つの物語案が届くまで、追加の操作はせずお待ちください。ご提案が届くと、制作室で「物語案を選ぶ」ステップが開きます。1案を選び、確定料金・予定納期・キャンセル条件をご確認いただくと、カード決済へ進めます。必要な素材と決済の確認後、通常3〜5日でオンライン納品します。")}</p>
                 <div>
-                  <Link href="/legal" target="_blank">
-                    販売条件・キャンセルについて
-                  </Link>
-                  <Link href="/terms" target="_blank">
-                    利用規約
-                  </Link>
-                  <Link href="/privacy" target="_blank">
-                    プライバシーポリシー
-                  </Link>
+                  <Link href={path("/legal")} target="_blank">{t("販売条件・キャンセルについて")}</Link>
+                  <Link href={path("/terms")} target="_blank">{t("利用規約")}</Link>
+                  <Link href={path("/privacy")} target="_blank">{t("プライバシーポリシー")}</Link>
                 </div>
               </aside>
               <div className="consent-stack">
@@ -1804,18 +1741,13 @@ export function StoryWizard() {
                     }
                   />
                   <span>
-                    <strong>
-                      利用規約とプライバシーポリシーに同意します <em>必須</em>
+                    <strong>{t("利用規約とプライバシーポリシーに同意します ")}<em>{t("必須")}</em>
                     </strong>
                     <small>
-                      <Link href="/terms" target="_blank">
-                        利用規約
-                      </Link>
-                      （{CONSENT_VERSIONS.terms}）と
-                      <Link href="/privacy" target="_blank">
-                        プライバシーポリシー
-                      </Link>
-                      （{CONSENT_VERSIONS.privacy}）を確認しました。
+                      <Link href={path("/terms")} target="_blank">{t("利用規約")}</Link>
+                      {locale === "en" ? ` (${CONSENT_VERSIONS.terms}) and ` : `（${CONSENT_VERSIONS.terms}）と`}
+                      <Link href={path("/privacy")} target="_blank">{t("プライバシーポリシー")}</Link>
+                      {locale === "en" ? ` (${CONSENT_VERSIONS.privacy})` : `（${CONSENT_VERSIONS.privacy}）を確認しました。`}
                     </small>
                   </span>
                 </label>
@@ -1828,13 +1760,10 @@ export function StoryWizard() {
                     }
                   />
                   <span>
-                    <strong>
-                      写真の使用権限と人物の取り扱いについて確認しました{" "}
-                      <em>必須</em>
+                    <strong>{t("写真の使用権限と人物の取り扱いについて確認しました")}{" "}
+                      <em>{t("必須")}</em>
                     </strong>
-                    <small>
-                      提出する写真について、本サービスの映像制作に使用する権限を持っています。人物が写っている場合は、その方（未成年者の場合は保護者）の了解を得ており、完成作品から人物をすべて除いて愛犬だけの場面として制作することを確認しました。確認文版：
-                      {CONSENT_VERSIONS.photoRights}
+                    <small>{t("提出する写真について、本サービスの映像制作に使用する権限を持っています。人物が写っている場合は、その方（未成年者の場合は保護者）の了解を得ており、完成作品から人物をすべて除いて愛犬だけの場面として制作することを確認しました。確認文版：")}{CONSENT_VERSIONS.photoRights}
                     </small>
                   </span>
                 </label>
@@ -1847,13 +1776,9 @@ export function StoryWizard() {
                     }
                   />
                   <span>
-                    <strong>
-                      外部AIサービスの利用を確認しました <em>必須</em>
+                    <strong>{t("外部AIサービスの利用を確認しました ")}<em>{t("必須")}</em>
                     </strong>
-                    <small>
-                      映像制作のため、写真や制作情報が外部AIサービスで処理される場合があります。WAN
-                      MEMORYが独自のAIモデル学習や広告・ポートフォリオ公開に使用することはありません。外部サービスでのデータの取り扱いは各サービスの条件に基づきます。案内版：
-                      {CONSENT_VERSIONS.aiNotice}
+                    <small>{t("映像制作のため、写真や制作情報が外部AIサービスで処理される場合があります。WAN MEMORYが独自のAIモデル学習や広告・ポートフォリオ公開に使用することはありません。外部サービスでのデータの取り扱いは各サービスの条件に基づきます。案内版：")}{CONSENT_VERSIONS.aiNotice}
                     </small>
                   </span>
                 </label>
@@ -1869,12 +1794,9 @@ export function StoryWizard() {
                     }
                   />
                   <span>
-                    <strong>
-                      仕上がりの表現について確認しました <em>必須</em>
+                    <strong>{t("仕上がりの表現について確認しました ")}<em>{t("必須")}</em>
                     </strong>
-                    <small>
-                      元写真をそのまま動かす実写再現ではなく、愛犬の特徴とエピソードをもとに、水彩とガッシュの絵本として新しく描かれます。写真との完全な一致ではなく、同じ作品内でのキャラクターらしさと物語性を大切にする表現であることを確認しました。
-                    </small>
+                    <small>{t("元写真をそのまま動かす実写再現ではなく、愛犬の特徴とエピソードをもとに、水彩とガッシュの絵本として新しく描かれます。写真との完全な一致ではなく、同じ作品内でのキャラクターらしさと物語性を大切にする表現であることを確認しました。")}</small>
                   </span>
                 </label>
               </div>
@@ -1885,12 +1807,8 @@ export function StoryWizard() {
                   aria-labelledby="missing-fields-title"
                 >
                   <p className="eyebrow">REQUIRED ITEMS</p>
-                  <h2 id="missing-fields-title">
-                    あと{missingFields.length}項目の入力が必要です。
-                  </h2>
-                  <p>
-                    項目を選ぶと入力する画面へ戻れます。すべて入力すると、ご相談を送信できます。
-                  </p>
+                  <h2 id="missing-fields-title">{t("あと")}{missingFields.length}{t("項目の入力が必要です。")}</h2>
+                  <p>{t("項目を選ぶと入力する画面へ戻れます。すべて入力すると、ご相談を送信できます。")}</p>
                   <ul>
                     {missingFields.map((item) => (
                       <li key={item.key}>
@@ -1899,8 +1817,8 @@ export function StoryWizard() {
                           onClick={() => goToStep(item.step)}
                         >
                           <span>{steps[item.step]}</span>
-                          <strong>{item.label}</strong>
-                          <em>入力する →</em>
+                          <strong>{t(item.label)}</strong>
+                          <em>{t("入力する →")}</em>
                         </button>
                       </li>
                     ))}
@@ -1910,8 +1828,8 @@ export function StoryWizard() {
                 <aside className="ready-to-submit" role="status">
                   <span aria-hidden="true">✓</span>
                   <div>
-                    <strong>必要な項目がすべて揃いました。</strong>
-                    <small>下のボタンからご相談を送信できます。</small>
+                    <strong>{t("必要な項目がすべて揃いました。")}</strong>
+                    <small>{t("下のボタンからご相談を送信できます。")}</small>
                   </div>
                 </aside>
               )}
@@ -1930,14 +1848,11 @@ export function StoryWizard() {
                 role="status"
                 aria-live="polite"
               >
-                <strong>
-                  このステップは、あと{currentStepMissingFields.length}
-                  項目の入力が必要です。
-                </strong>
-                <span>「必須」の内容をすべて入力すると、次へ進めます。</span>
+                <strong>{t("このステップは、あと")}{currentStepMissingFields.length}{t("項目の入力が必要です。")}</strong>
+                <span>{t("「必須」の内容をすべて入力すると、次へ進めます。")}</span>
                 <ul>
                   {currentStepMissingFields.map((item) => (
-                    <li key={item.key}>{item.label}</li>
+                    <li key={item.key}>{t(item.label)}</li>
                   ))}
                 </ul>
               </aside>
@@ -1948,9 +1863,7 @@ export function StoryWizard() {
                 role="status"
               >
                 <span aria-hidden="true">✓</span>
-                <strong>
-                  このステップの必須項目が揃いました。次へ進めます。
-                </strong>
+                <strong>{t("このステップの必須項目が揃いました。次へ進めます。")}</strong>
               </aside>
             ))}
           {error && (
@@ -1970,8 +1883,8 @@ export function StoryWizard() {
               />
               <p>
                 {totalPhotoCount
-                  ? `思い出と写真を安全に送信しています… ${uploadProgress}%`
-                  : "ご相談を受け付けています…"}
+                  ? t("思い出と写真を安全に送信しています… {}%", uploadProgress)
+                  : t("ご相談を受け付けています…")}
               </p>
             </div>
           )}
@@ -1982,9 +1895,7 @@ export function StoryWizard() {
                 type="button"
                 disabled={submitting}
                 onClick={() => goToStep(step - 1)}
-              >
-                ← 戻る
-              </button>
+              >{t("← 戻る")}</button>
             ) : (
               <span />
             )}
@@ -1996,9 +1907,7 @@ export function StoryWizard() {
                   [0, 1, 2].includes(step) ? "step-required-status" : undefined
                 }
                 onClick={goNext}
-              >
-                次へ進む →
-              </button>
+              >{t("次へ進む →")}</button>
             ) : (
               <button
                 className="button button-primary"
@@ -2007,10 +1916,10 @@ export function StoryWizard() {
                 onClick={submit}
               >
                 {submitting
-                  ? "送信中…"
+                  ? t("送信中…")
                   : missingFields.length
-                    ? `未入力${missingFields.length}項目を確認する →`
-                    : "相談を受け付ける →"}
+                    ? t("未入力{}項目を確認する →", missingFields.length)
+                    : t("相談を受け付ける →")}
               </button>
             )}
           </div>
@@ -2028,19 +1937,19 @@ export function StoryWizard() {
             className="photo-preview-dialog"
             role="dialog"
             aria-modal="true"
-            aria-label="写真の拡大表示"
+            aria-label={t("写真の拡大表示")}
             ref={photoPreviewDialogRef}
           >
             <button
               type="button"
               onClick={() => setPreviewPhotoKey("")}
-              aria-label="拡大表示を閉じる"
+              aria-label={t("拡大表示を閉じる")}
             >
               ×
             </button>
             <img
               src={previewPhoto.previewUrl}
-              alt="選択した愛犬の写真を拡大表示"
+              alt={t("選択した愛犬の写真を拡大表示")}
             />
             <small>{previewPhoto.originalName}</small>
           </section>

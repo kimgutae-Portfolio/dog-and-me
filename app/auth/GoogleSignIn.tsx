@@ -1,5 +1,7 @@
 "use client";
 
+import { useCustomerLanguage } from "../lib/i18n/CustomerLanguage";
+import { authEnglish } from "../lib/i18n/auth";
 import { useEffect, useState } from "react";
 import { getSupabaseBrowserClient } from "../lib/supabase/client";
 import { safeAuthNext } from "../lib/auth-navigation";
@@ -18,6 +20,7 @@ export function GoogleSignIn({
   showDivider?: boolean;
   mode?: "login" | "signup";
 }) {
+  const { t, locale } = useCustomerLanguage(authEnglish);
   const [enabled, setEnabled] = useState(true);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -52,6 +55,7 @@ export function GoogleSignIn({
     try {
       const callback = new URL("/auth", window.location.origin);
       callback.searchParams.set("next", safeAuthNext(nextPath));
+      if (locale === "en") callback.searchParams.set("lang", locale);
       const { error: authError } = await getSupabaseBrowserClient().auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: callback.toString(), queryParams: { prompt: "select_account" } },
@@ -59,7 +63,7 @@ export function GoogleSignIn({
       if (authError) throw authError;
     } catch {
       trackEvent("signup_error", { auth_mode: mode, error_type: "google_connection_failed" });
-      setError("Googleとの接続を開始できませんでした。もう一度お試しいただくか、メールアドレスで続けてください。");
+      setError(t("Googleとの接続を開始できませんでした。もう一度お試しいただくか、メールアドレスで続けてください。"));
       setPending(false);
     }
   }
@@ -75,18 +79,18 @@ export function GoogleSignIn({
       </svg>
       <span>
         {pending
-          ? "Googleに接続しています…"
+          ? t("Googleに接続しています…")
           : mode === "login"
-            ? "Googleでログインする"
-            : "Googleで無料登録する"}
+            ? t("Googleでログインする")
+            : t("Googleで無料登録する")}
       </span>
     </button>
     <p className={styles.note}>
       {mode === "login"
-        ? "登録時に使用したGoogleアカウントを選んでください。"
-        : "約1分で登録できます。登録だけでは料金は発生しません。"}
+        ? t("登録時に使用したGoogleアカウントを選んでください。")
+        : t("約1分で登録できます。登録だけでは料金は発生しません。")}
     </p>
     {error && <p role="alert" className="form-error">{error}</p>}
-    {showDivider && <div className={styles.divider}>またはメールアドレスで</div>}
+    {showDivider && <div className={styles.divider}>{t("またはメールアドレスで")}</div>}
   </div>;
 }

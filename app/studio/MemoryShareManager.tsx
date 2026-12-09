@@ -2,6 +2,8 @@
 
 /* eslint-disable @next/next/no-img-element */
 
+import { useCustomerLanguage } from "../lib/i18n/CustomerLanguage";
+import { studioEnglish } from "../lib/i18n/studio";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MemoryAddressForm } from "./MemoryAddressForm";
 import { memoryAddressPath } from "../lib/memory-address";
@@ -47,6 +49,7 @@ export function MemoryShareManager({
   assets,
   onChanged,
 }: Props) {
+  const { t } = useCustomerLanguage(studioEnglish);
   const [share, setShare] = useState<MemoryShare | null>(null);
   const [editingAddress, setEditingAddress] = useState(false);
   const [origin] = useState(() =>
@@ -165,7 +168,7 @@ export function MemoryShareManager({
     if (!siteReady) return;
     const timer = window.setTimeout(() => {
       manageShare("get").catch(() =>
-        setError("共有リンクの情報を読み込めませんでした。"),
+        setError(t("共有リンクの情報を読み込めませんでした。")),
       );
     }, 0);
     return () => window.clearTimeout(timer);
@@ -186,7 +189,7 @@ export function MemoryShareManager({
       .eq("id", asset.id)
       .eq("order_id", order.id);
     if (updateError)
-      setError("写真の設定を保存できませんでした。");
+      setError(t("写真の設定を保存できませんでした。"));
     else await onChanged();
     setWorking(false);
   };
@@ -194,7 +197,7 @@ export function MemoryShareManager({
   const saveMetOn = async () => {
     if (!siteReady || working || metOnDraft === (order.met_on ?? "")) return;
     if (metOnDraft && metOnDraft > today) {
-      setError("出会った日は今日以前の日付を選んでください。");
+      setError(t("出会った日は今日以前の日付を選んでください。"));
       return;
     }
     setWorking(true);
@@ -207,12 +210,12 @@ export function MemoryShareManager({
       },
     );
     if (saveError) {
-      setError("出会った日を保存できませんでした。もう一度お試しください。");
+      setError(t("出会った日を保存できませんでした。もう一度お試しください。"));
     } else {
       setNotice(
         metOnDraft
-          ? "出会った日を保存しました。ホームページのD-dayへ反映されます。"
-          : "出会った日の表示を外しました。",
+          ? t("出会った日を保存しました。ホームページのD-dayへ反映されます。")
+          : t("出会った日の表示を外しました。"),
       );
       await onChanged();
     }
@@ -242,30 +245,30 @@ export function MemoryShareManager({
         .eq("id", target.id),
     ]);
     if (first.error || second.error)
-      setError("写真の順番を変更できませんでした。");
+      setError(t("写真の順番を変更できませんでした。"));
     else await onChanged();
     setWorking(false);
   };
 
   const deletePhoto = async (asset: OrderAsset) => {
     if (!siteReady) return;
-    if (!window.confirm("この写真を制作室とアルバムから削除しますか？")) return;
+    if (!window.confirm(t("この写真を制作室とアルバムから削除しますか？"))) return;
     setWorking(true);
     setError("");
     const supabase = getSupabaseBrowserClient();
     const { error: storageError } = await supabase.storage
       .from("order-assets")
       .remove([asset.storage_path]);
-    if (storageError) setError("写真ファイルを削除できませんでした。");
+    if (storageError) setError(t("写真ファイルを削除できませんでした。"));
     else {
       const { error: recordError } = await supabase
         .from("assets")
         .delete()
         .eq("id", asset.id)
         .eq("order_id", order.id);
-      if (recordError) setError("写真情報を削除できませんでした。");
+      if (recordError) setError(t("写真情報を削除できませんでした。"));
       else {
-        setNotice("写真を削除しました。");
+        setNotice(t("写真を削除しました。"));
         await onChanged();
       }
     }
@@ -276,7 +279,7 @@ export function MemoryShareManager({
     if (!files.length || working || !siteReady) return;
     setWorking(true);
     setError("");
-    setNotice(`0 / ${files.length}枚を追加しています…`);
+    setNotice(t("0 / {}枚を追加しています…", files.length));
     setUploadProgress(0);
     try {
       await uploadLifetimeAlbumImages(
@@ -286,16 +289,16 @@ export function MemoryShareManager({
         files,
         (completed, total) => {
           setUploadProgress(Math.round((completed / total) * 100));
-          setNotice(`${completed} / ${total}枚を追加しています…`);
+          setNotice(t("{} / {}枚を追加しています…", completed, total));
         },
       );
-      setNotice(`${files.length}枚の新しい思い出を追加しました。`);
+      setNotice(t("{}枚の新しい思い出を追加しました。", files.length));
       await onChanged();
     } catch (caught) {
       setError(
         caught && typeof caught === "object" && "message" in caught
           ? String(caught.message)
-          : "写真を追加できませんでした。",
+          : t("写真を追加できませんでした。"),
       );
     } finally {
       setWorking(false);
@@ -305,7 +308,7 @@ export function MemoryShareManager({
 
   const deleteAddedPhoto = async (asset: OrderAsset) => {
     if (!siteReady) return;
-    if (!window.confirm("この写真をアルバムから削除しますか？")) return;
+    if (!window.confirm(t("この写真をアルバムから削除しますか？"))) return;
     setWorking(true);
     setError("");
     const supabase = getSupabaseBrowserClient();
@@ -318,9 +321,9 @@ export function MemoryShareManager({
           p_asset_id: asset.id,
         });
     if (storageError || recordError)
-      setError("写真を削除できませんでした。もう一度お試しください。");
+      setError(t("写真を削除できませんでした。もう一度お試しください。"));
     else {
-      setNotice("写真をアルバムから削除しました。");
+      setNotice(t("写真をアルバムから削除しました。"));
       await onChanged();
     }
     setWorking(false);
@@ -332,7 +335,7 @@ export function MemoryShareManager({
       await navigator.clipboard.writeText(shareUrl);
       setCopyPopup(true);
     } catch {
-      setError("URLをコピーできませんでした。URLを長押ししてコピーしてください。");
+      setError(t("URLをコピーできませんでした。URLを長押ししてコピーしてください。"));
     }
   };
 
@@ -340,8 +343,8 @@ export function MemoryShareManager({
     if (!siteReady || !shareUrl) return;
     if (navigator.share) {
       await navigator.share({
-        title: `${order.pet_name}との思い出｜WAN MEMORY`,
-        text: `${order.pet_name}の動く絵本を見られる専用ものがたりサイトです。`,
+        title: t("{}との思い出｜WAN MEMORY", order.pet_name),
+        text: t("{}の動く絵本を見られる専用ものがたりサイトです。", order.pet_name),
         url: shareUrl,
       });
     } else {
@@ -357,28 +360,26 @@ export function MemoryShareManager({
         <div className="share-copy-popup" role="status" aria-live="polite">
           <span aria-hidden="true">✓</span>
           <div>
-            <strong>URLをコピーしました</strong>
-            <small>ご家族へそのまま送れます。</small>
+            <strong>{t("URLをコピーしました")}</strong>
+            <small>{t("ご家族へそのまま送れます。")}</small>
           </div>
         </div>
       )}
       <div className="family-share-panel" id="personal-homepage">
         <div>
           <p className="eyebrow">YOUR DOG&apos;S WEBSITE</p>
-          <h3>{shareUrl ? "このURLが、その子だけのホームページです。" : "その子だけのホームページのURLを決めましょう。"}</h3>
-          <p>
-            ご家族も同じURLから、ログインせずに完成映像・写真・キャラクターを楽しめます。検索結果には表示されません。
-          </p>
+          <h3>{shareUrl ? t("このURLが、その子だけのホームページです。") : t("その子だけのホームページのURLを決めましょう。")}</h3>
+          <p>{t("ご家族も同じURLから、ログインせずに完成映像・写真・キャラクターを楽しめます。検索結果には表示されません。")}</p>
         </div>
         {!siteReady ? (
           <div className="family-share-waiting">
-            <strong>完成映像の納品後に利用できます</strong>
-            <small>完成すると、専用ホームページが自動で公開されます。</small>
+            <strong>{t("完成映像の納品後に利用できます")}</strong>
+            <small>{t("完成すると、専用ホームページが自動で公開されます。")}</small>
           </div>
         ) : (
           <div className="family-share-controls">
             <div className="share-status">
-              <span className={shareUrl ? "active" : ""}>{shareUrl ? "公開中" : "URL未設定"}</span>
+              <span className={shareUrl ? "active" : ""}>{shareUrl ? t("公開中") : t("URL未設定")}</span>
               {shareUrl && <code>{shareUrl}</code>}
             </div>
             <div className="family-share-actions">
@@ -387,37 +388,31 @@ export function MemoryShareManager({
                 type="button"
                 disabled={working || !shareUrl}
                 onClick={copyShareUrl}
-              >
-                URLをコピー
-              </button>
+              >{t("URLをコピー")}</button>
               <button
                 className="button button-outline"
                 type="button"
                 disabled={working || !shareUrl}
                 onClick={openShareSheet}
-              >
-                LINEなどで共有
-              </button>
+              >{t("LINEなどで共有")}</button>
               {shareUrl && (
                 <a
                   className="button button-cream"
                   href={shareUrl}
                   target="_blank"
                   rel="noreferrer"
-                >
-                  ホームページを開く ↗
-                </a>
+                >{t("ホームページを開く ↗")}</a>
               )}
             </div>
             {share && !share.custom_slug && (
               <div className="memory-address-change">
-                <strong>URLを、覚えやすい名前にしませんか？</strong>
-                <p>今のURLはそのまま使えます。お好きな言葉に変更することもできます。</p>
+                <strong>{t("URLを、覚えやすい名前にしませんか？")}</strong>
+                <p>{t("今のURLはそのまま使えます。お好きな言葉に変更することもできます。")}</p>
                 <button type="button" className="memory-address-edit-button"
                   aria-expanded={editingAddress} aria-controls={`address-editor-${order.id}`}
                   onClick={() => setEditingAddress(!editingAddress)}>
-                  {editingAddress ? "入力欄を閉じる" : "URLを変更する"}
-                  <span>変更は1回だけ</span>
+                  {editingAddress ? t("入力欄を閉じる") : t("URLを変更する")}
+                  <span>{t("変更は1回だけ")}</span>
                 </button>
                 <div id={`address-editor-${order.id}`} hidden={!editingAddress}>
                   {editingAddress && <MemoryAddressForm orderId={order.id} origin={origin} onSaved={() => manageShare("get").then(() => { setEditingAddress(false); })} />}
@@ -425,9 +420,7 @@ export function MemoryShareManager({
               </div>
             )}
             <small>
-              {share?.custom_slug ? "URLの変更は完了しました。再変更はできません。" : "このまま使うことも、お好きなURLに1回だけ変更することもできます。"}
-              変更前のURLからも同じホームページを開けます。公開期限・月額料金はありません。
-            </small>
+              {share?.custom_slug ? t("URLの変更は完了しました。再変更はできません。") : t("このまま使うことも、お好きなURLに1回だけ変更することもできます。")}{t("変更前のURLからも同じホームページを開けます。公開期限・月額料金はありません。")}</small>
           </div>
         )}
       </div>
@@ -448,19 +441,19 @@ export function MemoryShareManager({
       <div className="card-head">
         <div>
           <p className="eyebrow">PHOTO ALBUM</p>
-          <h2>写真アルバムと家族共有</h2>
+          <h2>{t("写真アルバムと家族共有")}</h2>
         </div>
-        <span>写真 {managedPhotos.length}枚を管理</span>
+        <span>{t("写真 ")}{managedPhotos.length}{t("枚を管理")}</span>
       </div>
       {siteReady && (
         <div className="studio-meeting-day-setting">
           <div>
             <p className="eyebrow">THE DAY WE MET</p>
-            <strong>出会った日をホームページに残す</strong>
-            <small>保存すると、専用ホームページの最初の画面にD-dayが表示されます。</small>
+            <strong>{t("出会った日をホームページに残す")}</strong>
+            <small>{t("保存すると、専用ホームページの最初の画面にD-dayが表示されます。")}</small>
           </div>
           <label>
-            <span>出会った日</span>
+            <span>{t("出会った日")}</span>
             <input
               type="date"
               value={metOnDraft}
@@ -475,14 +468,12 @@ export function MemoryShareManager({
             disabled={working || metOnDraft === (order.met_on ?? "")}
             onClick={() => void saveMetOn()}
           >
-            {working ? "保存中…" : "日付を保存"}
+            {working ? t("保存中…") : t("日付を保存")}
           </button>
         </div>
       )}
       <div className="studio-album-intro-row">
-        <p className="memory-manager-lead">
-          制作に使った写真も、完成後に追加した写真もここでまとめて管理します。変更内容は専用ホームページの写真帖へ反映されます。
-        </p>
+        <p className="memory-manager-lead">{t("制作に使った写真も、完成後に追加した写真もここでまとめて管理します。変更内容は専用ホームページの写真帖へ反映されます。")}</p>
         {siteReady && (
           <label className="button studio-album-upload-button">
             <input
@@ -498,10 +489,10 @@ export function MemoryShareManager({
             />
             <span>
               {working && uploadProgress > 0
-                ? `写真を追加中 ${uploadProgress}%`
-                : "新しい写真を追加"}
+                ? t("写真を追加中 {}%", uploadProgress)
+                : t("新しい写真を追加")}
             </span>
-            <small>1枚20MBまで · 一度に50枚まで</small>
+            <small>{t("1枚20MBまで · 一度に50枚まで")}</small>
           </label>
         )}
       </div>
@@ -525,17 +516,17 @@ export function MemoryShareManager({
                   {previewUrls[asset.id] ? (
                     <img
                       src={previewUrls[asset.id]}
-                      alt={`${order.pet_name}のアルバム候補`}
+                      alt={t("{}のアルバム候補", order.pet_name)}
                     />
                   ) : (
                     <span>PHOTO</span>
                   )}
                 </div>
                 <input
-                  aria-label="写真の説明"
+                  aria-label={t("写真の説明")}
                   maxLength={120}
                   defaultValue={asset.album_caption ?? ""}
-                  placeholder="写真のひとこと（任意）"
+                  placeholder={t("写真のひとこと（任意）")}
                   onBlur={(event) => {
                     const caption = event.currentTarget.value.trim() || null;
                     if (caption !== asset.album_caption)
@@ -549,25 +540,21 @@ export function MemoryShareManager({
                     disabled={working}
                     onClick={() => togglePhoto(asset)}
                   >
-                    {asset.album_visible ? "外す" : "載せる"}
+                    {asset.album_visible ? t("外す") : t("載せる")}
                   </button>
                   {index > 0 && (
                     <button
                       type="button"
                       disabled={working}
                       onClick={() => movePhoto(asset, -1)}
-                    >
-                      ← 前へ
-                    </button>
+                    >{t("← 前へ")}</button>
                   )}
                   {index < managedPhotos.length - 1 && (
                     <button
                       type="button"
                       disabled={working}
                       onClick={() => movePhoto(asset, 1)}
-                    >
-                      次へ →
-                    </button>
+                    >{t("次へ →")}</button>
                   )}
                   <button
                     className="danger"
@@ -578,9 +565,7 @@ export function MemoryShareManager({
                         ? void deleteAddedPhoto(asset)
                         : void deletePhoto(asset)
                     }
-                  >
-                    写真を削除
-                  </button>
+                  >{t("写真を削除")}</button>
                 </div>
               </article>
             );
@@ -595,18 +580,13 @@ export function MemoryShareManager({
                   Math.min(current + PHOTO_BATCH_SIZE, managedPhotos.length),
                 )
               }
-            >
-              次の写真を読み込む
-              <small>
-                {Math.min(PHOTO_BATCH_SIZE, managedPhotos.length - visiblePhotoCount)}枚
-              </small>
+            >{t("次の写真を読み込む")}<small>
+                {Math.min(PHOTO_BATCH_SIZE, managedPhotos.length - visiblePhotoCount)}{t("枚")}</small>
             </button>
           )}
         </div>
       ) : (
-        <p className="album-manager-empty">
-          写真を追加すると、ここでアルバムを編集できます。
-        </p>
+        <p className="album-manager-empty">{t("写真を追加すると、ここでアルバムを編集できます。")}</p>
       )}
       </div>
     </section>

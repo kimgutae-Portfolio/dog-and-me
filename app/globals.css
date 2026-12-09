@@ -3483,3 +3483,11 @@ button.memory-photo-add { width: 100%; color: inherit; font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .process-details > summary span { transition: none; }
 }
+
+.customer-language-link {
+  color: inherit;
+  font-size: .875rem;
+  flex-shrink: 0;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}

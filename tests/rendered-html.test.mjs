@@ -19,6 +19,26 @@ async function render(path = "/") {
   );
 }
 
+test("serves the English video plan and English account entry points", async () => {
+  const landing = await render("/en");
+  assert.equal(landing.status, 200);
+  const landingHtml = await landing.text();
+  assert.match(landingHtml, /<div lang="en"/);
+  assert.match(landingHtml, /A moving storybook starring your dog/);
+  assert.match(landingHtml.replaceAll("<!-- -->", ""), /¥4,980 JPY/);
+  assert.match(landingHtml, /href="\/en\/start\?plan=video-only"/);
+
+  const start = await render("/en/start?plan=video-only");
+  assert.equal(start.status, 200);
+  const startHtml = await start.text();
+  assert.match(startHtml, /Continue to free sign-up/);
+  assert.match(startHtml, /4,980/);
+
+  const signup = await render("/en/auth?mode=signup&next=%2Fen%2Fstory%3Fplan%3Dvideo-only");
+  assert.equal(signup.status, 200);
+  assert.match(await signup.text(), /Getting your story ready|Loading your account/);
+});
+
 test("server-renders the Japanese landing page", async () => {
   const response = await render();
   assert.equal(response.status, 200);
@@ -588,7 +608,7 @@ test("keeps delivered albums growing from one Studio photo manager", async () =>
   assert.match(manager, /uploadLifetimeAlbumImages/);
   assert.match(manager, /delete_lifetime_album_photo/);
   assert.match(manager, /写真アルバムと家族共有/);
-  assert.match(manager, /asset\.album_visible \? "外す" : "載せる"/);
+  assert.match(manager, /asset\.album_visible \? t\("外す"\) : t\("載せる"\)/);
   assert.match(
     manager,
     /\["source_image", "album_photo"\]\.includes\(asset\.category\)/,
@@ -1863,7 +1883,8 @@ test("emails customers only when an administrator sends a studio message", async
   assert.match(route, /sendCustomerMessageNotification/);
   assert.doesNotMatch(route, /SUPABASE_SERVICE_ROLE_KEY/);
   assert.match(route, /userClient\.from\("orders"\)/);
-  assert.ok(route.includes("/studio?order="));
+  assert.match(route, /customerPath\(locale, "\/studio"\)/);
+  assert.ok(route.includes("?order="));
   assert.ok(route.includes("#messages"));
   assert.match(admin, /admin-chat-panel/);
   assert.match(admin, /prepareCustomerInputMessage/);

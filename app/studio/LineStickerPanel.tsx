@@ -2,6 +2,8 @@
 
 /* eslint-disable @next/next/no-img-element */
 
+import { useCustomerLanguage } from "../lib/i18n/CustomerLanguage";
+import { studioEnglish } from "../lib/i18n/studio";
 import { useState } from "react";
 import { getSupabaseBrowserClient } from "../lib/supabase/client";
 import { getMemoryPlan } from "../lib/pricing";
@@ -36,6 +38,7 @@ export function LineStickerPanel({
   canConsent,
   onChanged,
 }: Props) {
+  const { t } = useCustomerLanguage(studioEnglish);
   const [accepted, setAccepted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
@@ -57,10 +60,10 @@ export function LineStickerPanel({
       },
     );
     if (consentError) {
-      setError("同意内容を記録できませんでした。もう一度お試しください。");
+      setError(t("同意内容を記録できませんでした。もう一度お試しください。"));
     } else {
       setAccepted(false);
-      setNotice("同意を記録しました。LINEスタンプの制作を進めます。");
+      setNotice(t("同意を記録しました。LINEスタンプの制作を進めます。"));
       await onChanged();
     }
     setSaving(false);
@@ -73,16 +76,13 @@ export function LineStickerPanel({
       <div className="line-sticker-heading">
         <div>
           <p className="eyebrow">UCHINOKO LINE STICKERS</p>
-          <h2>{order.pet_name}ちゃんのLINEスタンプ 8種類</h2>
-          <p>
-            ホームページのミニキャラクターから、毎日使いやすい8種類を制作します。
-            お客様からの文章指定や修正確認はありません。
-          </p>
+          <h2>{order.pet_name}{t("ちゃんのLINEスタンプ 8種類")}</h2>
+          <p>{t("ホームページのミニキャラクターから、毎日使いやすい8種類を制作します。 お客様からの文章指定や修正確認はありません。")}</p>
         </div>
         <div className="line-sticker-benefit">
-          <span>プランに含まれています</span>
-          <del>通常 ¥1,480相当</del>
-          <strong>追加料金なし</strong>
+          <span>{t("プランに含まれています")}</span>
+          <del>{t("通常 ¥1,480相当")}</del>
+          <strong>{t("追加料金なし")}</strong>
         </div>
       </div>
 
@@ -96,13 +96,13 @@ export function LineStickerPanel({
       {!consented ? (
         <div className="line-sticker-consent">
           <div>
-            <strong>制作前に、LINEでの登録・販売についてご確認ください</strong>
+            <strong>{t("制作前に、LINEでの登録・販売についてご確認ください")}</strong>
             <ul>
-              <li>お預かりした写真から作ったキャラクターを、WAN MEMORY名義でLINE Creators Marketへ登録します。</li>
-              <li>限定公開でも、販売URLを知っている方は閲覧・購入できます。</li>
-              <li>販売管理と売上はWAN MEMORYに帰属し、お客様への分配はありません。</li>
-              <li>完成後は、お客様もLINE STOREから別途購入してご利用いただきます。</li>
-              <li>販売停止を希望できますが、停止前に購入した方は引き続き利用できます。</li>
+              <li>{t("お預かりした写真から作ったキャラクターを、WAN MEMORY名義でLINE Creators Marketへ登録します。")}</li>
+              <li>{t("限定公開でも、販売URLを知っている方は閲覧・購入できます。")}</li>
+              <li>{t("販売管理と売上はWAN MEMORYに帰属し、お客様への分配はありません。")}</li>
+              <li>{t("完成後は、お客様もLINE STOREから別途購入してご利用いただきます。")}</li>
+              <li>{t("販売停止を希望できますが、停止前に購入した方は引き続き利用できます。")}</li>
             </ul>
           </div>
           {canConsent ? (
@@ -113,9 +113,7 @@ export function LineStickerPanel({
                   checked={accepted}
                   onChange={(event) => setAccepted(event.target.checked)}
                 />
-                <span>
-                  上記内容と、AIで制作したキャラクターをLINEスタンプへ使用することに同意します。
-                  <small>同意版 {LINE_STICKER_CONSENT_VERSION}</small>
+                <span>{t("上記内容と、AIで制作したキャラクターをLINEスタンプへ使用することに同意します。")}<small>{t("同意版 ")}{LINE_STICKER_CONSENT_VERSION}</small>
                 </span>
               </label>
               <button
@@ -124,13 +122,11 @@ export function LineStickerPanel({
                 disabled={!accepted || saving}
                 onClick={() => void acceptConsent()}
               >
-                {saving ? "記録中…" : "同意して制作を申し込む →"}
+                {saving ? t("記録中…") : t("同意して制作を申し込む →")}
               </button>
             </>
           ) : (
-            <p className="readonly-preview-note">
-              お客様の同意後に制作を開始できます。
-            </p>
+            <p className="readonly-preview-note">{t("お客様の同意後に制作を開始できます。")}</p>
           )}
         </div>
       ) : (
@@ -139,9 +135,9 @@ export function LineStickerPanel({
             <figure>
               <img
                 src={previewUrl}
-                alt={`${order.pet_name}ちゃんのLINEスタンプ8種類`}
+                alt={t("{}ちゃんのLINEスタンプ8種類", order.pet_name)}
               />
-              <figcaption>完成した8種類のプレビュー</figcaption>
+              <figcaption>{t("完成した8種類のプレビュー")}</figcaption>
             </figure>
           ) : (
             <div className="line-sticker-placeholder" aria-hidden="true">
@@ -151,17 +147,17 @@ export function LineStickerPanel({
           )}
           <div>
             <span className={`line-sticker-status ${delivery?.status ?? "production"}`}>
-              {statusCopy[delivery?.status ?? "production"]}
+              {t(statusCopy[delivery?.status ?? "production"])}
             </span>
             <h3>
               {completed
-                ? `${order.pet_name}ちゃんのスタンプができました。`
-                : "キャラクターをもとに制作しています。"}
+                ? t("{}ちゃんのスタンプができました。", order.pet_name)
+                : t("キャラクターをもとに制作しています。")}
             </h3>
             <p>
               {completed
-                ? "LINEへの審査・販売準備が進むと、この画面でお知らせします。"
-                : "完成データが保存されると、ここに8種類のプレビューが表示されます。"}
+                ? t("LINEへの審査・販売準備が進むと、この画面でお知らせします。")
+                : t("完成データが保存されると、ここに8種類のプレビューが表示されます。")}
             </p>
             {delivery?.status === "on_sale" && delivery.store_url && (
               <a
@@ -169,13 +165,9 @@ export function LineStickerPanel({
                 href={delivery.store_url}
                 target="_blank"
                 rel="noreferrer"
-              >
-                LINE STOREで見る ↗
-              </a>
+              >{t("LINE STOREで見る ↗")}</a>
             )}
-            <small>
-              LINEで利用する際は、LINE STOREでの購入が別途必要です。スタンプ内容の変更・修正受付はありません。
-            </small>
+            <small>{t("LINEで利用する際は、LINE STOREでの購入が別途必要です。スタンプ内容の変更・修正受付はありません。")}</small>
           </div>
         </div>
       )}

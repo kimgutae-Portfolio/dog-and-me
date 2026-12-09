@@ -1,5 +1,8 @@
 "use client";
 
+import { CustomerLanguageLink } from "../components/CustomerLanguageLink";
+import { useCustomerLanguage } from "../lib/i18n/CustomerLanguage";
+import { authEnglish } from "../lib/i18n/auth";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
@@ -52,18 +55,19 @@ function initialUrlError() {
     : "";
 }
 
-export function AuthPanel() {
+export function AuthPanel({ initialMode }: { initialMode?: string } = {}) {
+  const { t, locale, path } = useCustomerLanguage(authEnglish);
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, loading, profile } = useAuth();
   const nextPath = useMemo(
-    () => safeNext(searchParams.get("next")),
-    [searchParams],
+    () => path(safeNext(searchParams.get("next"))),
+    [path, searchParams],
   );
-  const signupNextPath = nextPath === "/studio" ? "/story" : nextPath;
+  const signupNextPath = nextPath === path("/studio") ? path("/story") : nextPath;
   const authSource = searchParams.get("source") || "unknown";
   const [mode, setMode] = useState<AuthMode>(() => {
-    const requested = requestedMode(searchParams.get("mode"));
+    const requested = requestedMode(initialMode ?? searchParams.get("mode"));
     return !APPLICATIONS_OPEN && requested === "signup" ? "login" : requested;
   });
   const [petName, setPetName] = useState(() => {
@@ -82,7 +86,7 @@ export function AuthPanel() {
   const [passwordUpdated, setPasswordUpdated] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
-  const [error, setError] = useState(initialUrlError);
+  const [error, setError] = useState(() => t(initialUrlError()));
   const [signupConfirmationEmail, setSignupConfirmationEmail] = useState("");
   const [mfaPending, setMfaPending] = useState(false);
   const [mfaCode, setMfaCode] = useState("");
@@ -160,28 +164,28 @@ export function AuthPanel() {
         const response = await fetch("/api/auth/password-reset", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify({ email, locale }),
         });
         if (!response.ok) throw new Error("password reset email unavailable");
         setMessage(
-          "登録済みのメールアドレスには、WAN MEMORYから再設定メールをお送りします。メール内のボタンから新しいパスワードを設定してください。",
+          t("登録済みのメールアドレスには、WAN MEMORYから再設定メールをお送りします。メール内のボタンから新しいパスワードを設定してください。"),
         );
         return;
       }
 
       if (mode === "update-password") {
         if (password.length < 8) {
-          setError("パスワードは8文字以上で入力してください。");
+          setError(t("パスワードは8文字以上で入力してください。"));
           return;
         }
         if (password !== confirmPassword) {
-          setError("確認用パスワードが一致していません。");
+          setError(t("確認用パスワードが一致していません。"));
           return;
         }
         const { data: sessionData } = await supabase.auth.getSession();
         if (!sessionData.session) {
           setError(
-            "再設定リンクの有効期限が切れています。もう一度メールを送信してください。",
+            t("再設定リンクの有効期限が切れています。もう一度メールを送信してください。"),
           );
           return;
         }
@@ -198,15 +202,15 @@ export function AuthPanel() {
       if (mode === "signup") {
         trackEvent("email_signup_start", { source: authSource });
         if (!APPLICATIONS_OPEN) {
-          setError("現在、新規会員登録は準備中です。受付開始までお待ちください。");
+          setError(t("現在、新規会員登録は準備中です。受付開始までお待ちください。"));
           return;
         }
         if (!petName.trim()) {
-          setError("愛犬のお名前を入力してください。");
+          setError(t("愛犬のお名前を入力してください。"));
           return;
         }
         if (password !== confirmPassword) {
-          setError("確認用パスワードが一致していません。");
+          setError(t("確認用パスワードが一致していません。"));
           return;
         }
         rememberSignupAttempt("email");
@@ -217,8 +221,9 @@ export function AuthPanel() {
             data: {
               full_name: fullName.trim() || null,
               pet_name: petName.trim(),
+              customer_locale: locale,
             },
-            emailRedirectTo: `${window.location.origin}/auth?confirmed=1&next=${encodeURIComponent(signupNextPath)}`,
+            emailRedirectTo: `${window.location.origin}/auth?confirmed=1${locale === "en" ? "&lang=en" : ""}&next=${encodeURIComponent(signupNextPath)}`,
           },
         });
         if (signupError) throw signupError;
@@ -234,7 +239,7 @@ export function AuthPanel() {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, locale }),
       });
       const result = (await response.json().catch(() => null)) as {
         access_token?: string;
@@ -245,8 +250,8 @@ export function AuthPanel() {
       if (!response.ok || !result?.access_token || !result.refresh_token) {
         setError(
           result?.error === "account_locked"
-            ? "ログインの失敗が続いたため、アカウントを一時的にロックしています。30分ほどおいてから、もう一度お試しください。"
-            : "メールアドレスまたはパスワードをご確認ください。",
+            ? t("ログインの失敗が続いたため、アカウントを一時的にロックしています。30分ほどおいてから、もう一度お試しください。")
+            : t("メールアドレスまたはパスワードをご確認ください。"),
         );
         return;
       }
@@ -276,7 +281,7 @@ export function AuthPanel() {
         auth_mode: mode,
         error_type: "authentication_failed",
       });
-      setError(friendlyError(caught instanceof Error ? caught.message : ""));
+      setError(t(friendlyError(caught instanceof Error ? caught.message : "")));
     } finally {
       setPending(false);
     }
@@ -309,7 +314,7 @@ export function AuthPanel() {
       // is the moment worth telling the owner about, even if MFA then fails.
       router.replace(nextPath);
     } catch (caught) {
-      setError(friendlyError(caught instanceof Error ? caught.message : ""));
+      setError(t(friendlyError(caught instanceof Error ? caught.message : "")));
     } finally {
       setPending(false);
     }
@@ -319,20 +324,18 @@ export function AuthPanel() {
     return (
       <main className="auth-page">
         <section className="auth-card">
-          <Link className="brand" href="/">
+          <Link className="brand" href={path("/")}>
             <span className="brand-mark">WM</span>
             <span className="brand-type">
               WAN MEMORY<small>MOVING STORYBOOKS FOR YOUR DOG</small>
             </span>
           </Link>
           <p className="eyebrow">TWO-FACTOR AUTHENTICATION</p>
-          <h1>認証コードを入力してください。</h1>
-          <p className="auth-lead">
-            認証アプリに表示されている 6 桁のコードを入力してください。
-          </p>
+          <h1>{t("認証コードを入力してください。")}</h1>
+          <p className="auth-lead">{t("認証アプリに表示されている 6 桁のコードを入力してください。")}</p>
           <form onSubmit={submitMfa} className="auth-form">
             <label>
-              <span>認証コード</span>
+              <span>{t("認証コード")}</span>
               <input
                 required
                 value={mfaCode}
@@ -355,7 +358,7 @@ export function AuthPanel() {
               type="submit"
               disabled={pending || mfaCode.length !== 6}
             >
-              {pending ? "確認中…" : "ログインする"}
+              {pending ? t("確認中…") : t("ログインする")}
             </button>
           </form>
           <button
@@ -367,9 +370,7 @@ export function AuthPanel() {
               setMfaCode("");
               setError("");
             }}
-          >
-            ← 別のアカウントでログインする
-          </button>
+          >{t("← 別のアカウントでログインする")}</button>
         </section>
       </main>
     );
@@ -379,7 +380,7 @@ export function AuthPanel() {
     loading ||
     (user && mode !== "update-password" && !searchParams.get("confirmed"))
   ) {
-    return <div className="wizard-loading">思い出づくりを準備しています…</div>;
+    return <div className="wizard-loading">{t("思い出づくりを準備しています…")}</div>;
   }
 
   if (mode === "update-password" && passwordUpdated) {
@@ -388,11 +389,9 @@ export function AuthPanel() {
         <section className="auth-card auth-complete">
           <span className="auth-success-mark">✓</span>
           <p className="eyebrow">PASSWORD UPDATED</p>
-          <h1>新しいパスワードを設定しました。</h1>
-          <p>次回から、新しいパスワードでログインできます。</p>
-          <Link className="button button-primary" href={nextPath}>
-            制作室へ進む →
-          </Link>
+          <h1>{t("新しいパスワードを設定しました。")}</h1>
+          <p>{t("次回から、新しいパスワードでログインできます。")}</p>
+          <Link className="button button-primary" href={nextPath}>{t("制作室へ進む →")}</Link>
         </section>
       </main>
     );
@@ -406,15 +405,13 @@ export function AuthPanel() {
         <section className="auth-card auth-complete">
           <span className="auth-success-mark">✓</span>
           <p className="eyebrow">WELCOME TO WAN MEMORY</p>
-          <h1>ログインできました。</h1>
+          <h1>{t("ログインできました。")}</h1>
           <p>
             {registeredPetName
-              ? `${registeredPetName}ちゃんの動く絵本づくりを始めましょう。`
-              : `${profile?.full_name || user.email}さまの制作室をご用意しています。`}
+              ? t("{}ちゃんの動く絵本づくりを始めましょう。", registeredPetName)
+              : t("{}さまの制作室をご用意しています。", profile?.full_name || user.email)}
           </p>
-          <Link className="button button-primary" href={nextPath}>
-            制作室へ進む →
-          </Link>
+          <Link className="button button-primary" href={nextPath}>{t("制作室へ進む →")}</Link>
         </section>
       </main>
     );
@@ -422,11 +419,10 @@ export function AuthPanel() {
 
   return (
     <main className="auth-page">
-      <Link className="auth-back" href="/">
-        ← トップへ戻る
-      </Link>
+        <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} className="customer-language-link" />
+      <Link className="auth-back" href={path("/")}>{t("← トップへ戻る")}</Link>
       <section className="auth-card">
-        <Link className="brand" href="/">
+        <Link className="brand" href={path("/")}>
           <span className="brand-mark">WM</span>
           <span className="brand-type">
             WAN MEMORY<small>MOVING STORYBOOKS FOR YOUR DOG</small>
@@ -435,37 +431,33 @@ export function AuthPanel() {
         <p className="eyebrow">YOUR PRIVATE STUDIO</p>
         <h1>
           {mode === "signup"
-            ? "はじめての方へ"
+            ? t("はじめての方へ")
             : mode === "reset"
-              ? "パスワードを再設定"
+              ? t("パスワードを再設定")
               : mode === "update-password"
-                ? "新しいパスワードを設定"
-              : "おかえりなさい"}
+                ? t("新しいパスワードを設定")
+              : t("おかえりなさい")}
         </h1>
         <p className="auth-lead">
           {mode === "signup"
-            ? `${petName ? `${petName}ちゃんの` : "うちの子の"}物語づくりを保存するため、かんたん登録をお願いします。登録だけでは注文・決済されません。`
+            ? t("{}物語づくりを保存するため、かんたん登録をお願いします。登録だけでは注文・決済されません。", (petName ? t("{}ちゃんの", petName) : t("うちの子の")))
             : mode === "reset"
-              ? "登録したメールアドレスへ再設定リンクをお送りします。"
+              ? t("登録したメールアドレスへ再設定リンクをお送りします。")
               : mode === "update-password"
-                ? "これからログインに使う新しいパスワードを入力してください。"
-              : "写真の追加から完成映像のお届けまで、こちらでご確認いただけます。"}
+                ? t("これからログインに使う新しいパスワードを入力してください。")
+              : t("写真の追加から完成映像のお届けまで、こちらでご確認いただけます。")}
         </p>
         {mode === "signup" && (
           <div className="auth-assurance" role="note">
-            <strong>次は、写真と5つの思い出を入力します</strong>
-            <span>写真はあとから追加できます。途中保存もでき、料金は内容と納期をご確認いただいた後にお支払いいただきます。</span>
+            <strong>{t("次は、写真と5つの思い出を入力します")}</strong>
+            <span>{t("写真はあとから追加できます。途中保存もでき、料金は内容と納期をご確認いただいた後にお支払いいただきます。")}</span>
           </div>
         )}
         {searchParams.get("deleted") === "1" && (
-          <p className="form-success" role="status">
-            退会が完了しました。すべての制作データを削除しました。同じメールアドレスで、いつでも新しく会員登録できます。
-          </p>
+          <p className="form-success" role="status">{t("退会が完了しました。すべての制作データを削除しました。同じメールアドレスで、いつでも新しく会員登録できます。")}</p>
         )}
         {!APPLICATIONS_OPEN && mode === "login" && (
-          <p className="auth-prefill-note">
-            新規会員登録とお申し込みは現在準備中です。すでに制作室をお持ちの方はログインできます。
-          </p>
+          <p className="auth-prefill-note">{t("新規会員登録とお申し込みは現在準備中です。すでに制作室をお持ちの方はログインできます。")}</p>
         )}
         {APPLICATIONS_OPEN &&
           mode !== "reset" &&
@@ -475,16 +467,12 @@ export function AuthPanel() {
               className={mode === "login" ? "active" : ""}
               type="button"
               onClick={() => setMode("login")}
-            >
-              ログイン
-            </button>
+            >{t("ログイン")}</button>
             <button
               className={mode === "signup" ? "active" : ""}
               type="button"
               onClick={() => setMode("signup")}
-            >
-              会員登録
-            </button>
+            >{t("会員登録")}</button>
           </div>
         )}
         {APPLICATIONS_OPEN && (mode === "login" || mode === "signup") && (
@@ -499,44 +487,38 @@ export function AuthPanel() {
             <>
               {hasGuidedPetName ? (
                 <p className="auth-prefill-note auth-pet-confirmation">
-                  <strong>{petName.trim()}ちゃんの物語</strong>
-                  前の画面で入力したお名前を引き継ぎました。
-                </p>
+                  <strong>{petName.trim()}{t("ちゃんの物語")}</strong>{t("前の画面で入力したお名前を引き継ぎました。")}</p>
               ) : (
                 <label>
-                  <span>
-                    愛犬のお名前 <em>必須</em>
+                  <span>{t("愛犬のお名前 ")}<em>{t("必須")}</em>
                   </span>
                   <input
                     required
                     value={petName}
                     onChange={(event) => setPetName(event.target.value)}
                     autoComplete="off"
-                    placeholder="例：ひなた"
+                    placeholder={t("例：ひなた")}
                   />
                 </label>
               )}
               <label>
-                <span>
-                  飼い主さまのお名前 <small>任意</small>
+                <span>{t("飼い主さまのお名前 ")}<small>{t("任意")}</small>
                 </span>
                 <input
                   value={fullName}
                   onChange={(event) => setFullName(event.target.value)}
                   autoComplete="name"
-                  placeholder="例：山田 花子"
+                  placeholder={t("例：山田 花子")}
                 />
               </label>
               {!hasGuidedPetName && (
-                <p className="auth-prefill-note">
-                  愛犬のお名前は、次の申込フォームへ自動で引き継がれます。
-                </p>
+                <p className="auth-prefill-note">{t("愛犬のお名前は、次の申込フォームへ自動で引き継がれます。")}</p>
               )}
             </>
           )}
           {mode !== "update-password" && (
             <label>
-              <span>メールアドレス</span>
+              <span>{t("メールアドレス")}</span>
               <input
                 required
                 type="email"
@@ -551,8 +533,8 @@ export function AuthPanel() {
             <label>
               <span>
                 {mode === "update-password"
-                  ? "新しいパスワード"
-                  : "パスワード"}
+                  ? t("新しいパスワード")
+                  : t("パスワード")}
               </span>
               <input
                 required
@@ -563,13 +545,13 @@ export function AuthPanel() {
                 autoComplete={
                   mode === "signup" ? "new-password" : "current-password"
                 }
-                placeholder="8文字以上"
+                placeholder={t("8文字以上")}
               />
             </label>
           )}
           {(mode === "signup" || mode === "update-password") && (
             <label>
-              <span>パスワード（確認）</span>
+              <span>{t("パスワード（確認）")}</span>
               <input
                 required
                 minLength={8}
@@ -577,7 +559,7 @@ export function AuthPanel() {
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
                 autoComplete="new-password"
-                placeholder="もう一度入力"
+                placeholder={t("もう一度入力")}
               />
             </label>
           )}
@@ -597,14 +579,14 @@ export function AuthPanel() {
             disabled={pending}
           >
             {pending
-              ? "送信しています…"
+              ? t("送信しています…")
               : mode === "signup"
-                ? "登録して制作を始める →"
+                ? t("登録して制作を始める →")
                 : mode === "reset"
-                  ? "再設定メールを送る →"
+                  ? t("再設定メールを送る →")
                   : mode === "update-password"
-                    ? "新しいパスワードを保存 →"
-                  : "ログイン →"}
+                    ? t("新しいパスワードを保存 →")
+                  : t("ログイン →")}
           </button>
         </form>
         {mode === "login" && (
@@ -616,9 +598,7 @@ export function AuthPanel() {
               setError("");
               setMessage("");
             }}
-          >
-            パスワードを忘れた方はこちら
-          </button>
+          >{t("パスワードを忘れた方はこちら")}</button>
         )}
         {mode === "reset" && (
           <button
@@ -629,9 +609,7 @@ export function AuthPanel() {
               setError("");
               setMessage("");
             }}
-          >
-            ログインへ戻る
-          </button>
+          >{t("ログインへ戻る")}</button>
         )}
         {mode === "update-password" && !user && (
           <button
@@ -642,13 +620,9 @@ export function AuthPanel() {
               setError("");
               setMessage("");
             }}
-          >
-            再設定メールをもう一度送る
-          </button>
+          >{t("再設定メールをもう一度送る")}</button>
         )}
-        <p className="auth-privacy">
-          お預かりした写真とお話は、制作目的以外には使用しません。
-        </p>
+        <p className="auth-privacy">{t("お預かりした写真とお話は、制作目的以外には使用しません。")}</p>
       </section>
       {signupConfirmationEmail && (
         <div
@@ -673,25 +647,19 @@ export function AuthPanel() {
               ✉
             </span>
             <p className="eyebrow">CHECK YOUR EMAIL</p>
-            <h2 id="auth-confirmation-title">確認メールを送信しました。</h2>
+            <h2 id="auth-confirmation-title">{t("確認メールを送信しました。")}</h2>
             <p id="auth-confirmation-description">
-              <strong>{signupConfirmationEmail}</strong>{" "}
-              宛てにメールをお送りしました。メール内の「メールアドレスを確認」を押すと、会員登録が完了します。
-            </p>
+              <strong>{signupConfirmationEmail}</strong>{" "}{t("宛てにメールをお送りしました。メール内の「メールアドレスを確認」を押すと、会員登録が完了します。")}</p>
             <aside>
-              <strong>メールが見つからない場合</strong>
-              <span>
-                迷惑メールフォルダをご確認ください。届くまで数分かかる場合があります。
-              </span>
+              <strong>{t("メールが見つからない場合")}</strong>
+              <span>{t("迷惑メールフォルダをご確認ください。届くまで数分かかる場合があります。")}</span>
             </aside>
             <button
               autoFocus
               className="button button-primary"
               type="button"
               onClick={() => setSignupConfirmationEmail("")}
-            >
-              わかりました
-            </button>
+            >{t("わかりました")}</button>
           </section>
         </div>
       )}

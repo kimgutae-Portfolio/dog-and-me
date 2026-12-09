@@ -1,5 +1,9 @@
 "use client";
 
+import { customerPlanName } from "../lib/i18n/locale";
+import { CustomerLanguageLink } from "../components/CustomerLanguageLink";
+import { useCustomerLanguage } from "../lib/i18n/CustomerLanguage";
+import { authEnglish } from "../lib/i18n/auth";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -34,6 +38,7 @@ function initialStart(initialPlanId?: MemoryPlanId) {
 }
 
 export function StoryStart({ initialPlanId }: { initialPlanId?: MemoryPlanId }) {
+  const { t, locale, path } = useCustomerLanguage(authEnglish);
   const router = useRouter();
   const { user, loading } = useAuth();
   const [petName, setPetName] = useState("");
@@ -41,7 +46,7 @@ export function StoryStart({ initialPlanId }: { initialPlanId?: MemoryPlanId }) 
   const [planId, setPlanId] = useState<MemoryPlanId>(initialPlanId ?? "memory-film");
   const [step, setStep] = useState<"details" | "signup">("details");
   const plan = getMemoryPlan(planId);
-  const storyPath = `/story?plan=${planId}`;
+  const storyPath = path(`/story?plan=${planId}`);
 
   useEffect(() => {
     const initial = initialStart(initialPlanId);
@@ -90,37 +95,29 @@ export function StoryStart({ initialPlanId }: { initialPlanId?: MemoryPlanId }) 
     const cleanPetName = petName.trim();
     return (
       <main className="start-page">
-        <button className="auth-back start-back-button" type="button" onClick={() => setStep("details")}>
-          ← 入力内容を確認する
-        </button>
+        <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} className="customer-language-link" />
+        <button className="auth-back start-back-button" type="button" onClick={() => setStep("details")}>{t("← 入力内容を確認する")}</button>
         <section className="start-card start-signup-card">
           <p className="eyebrow">SAVE &amp; CONTINUE</p>
-          <p className="start-step">2 / 2　無料登録</p>
-          <h1>{cleanPetName}ちゃんの<br />制作相談を始めます。</h1>
-          <p className="start-lead">選択したプラン：{plan.name}　¥{formatYen(plan.price)}（税込）</p>
-          <p className="start-lead">
-            入力した内容を保存して、あとから続きを作れるように、無料登録をお願いします。
-            登録だけで注文や決済が行われることはありません。
-          </p>
+          <p className="start-step">{t("2 / 2　無料登録")}</p>
+          <h1>{locale === "en" ? `Start ${cleanPetName}’s storybook` : <>{cleanPetName}ちゃんの<br />制作相談を始めます。</>}</h1>
+          <p className="start-lead">{t("選択したプラン：")}{customerPlanName(plan, locale)}　¥{formatYen(plan.price)}{t("（税込）")}</p>
+          <p className="start-lead">{t("入力した内容を保存して、あとから続きを作れるように、無料登録をお願いします。 登録だけで注文や決済が行われることはありません。")}</p>
           <div className="start-signup-actions">
             <GoogleSignIn nextPath={storyPath} disabled={false} showDivider={false} />
             <Link
               className="button start-email-signup"
-              href={`/auth?${new URLSearchParams({ mode: "signup", next: storyPath, source: "start" })}`}
+              href={path(`/auth?${new URLSearchParams({ mode: "signup", next: storyPath, source: "start" })}`)}
               onClick={() => trackEvent("email_signup_choice", { source: "start" })}
-            >
-              メールアドレスで登録する
-            </Link>
+            >{t("メールアドレスで登録する")}</Link>
           </div>
-          <Link className="auth-text-button" href={`/auth?${new URLSearchParams({ mode: "login", next: storyPath })}`}>
-            すでに登録済みの方はこちらからログイン
-          </Link>
-          <ul className="start-assurances" aria-label="無料登録についてのご案内">
-            <li>登録・入力途中では料金は発生しません</li>
-            <li>内容と納期を確認したあとに注文できます</li>
-            <li>写真は登録後にゆっくり選べます</li>
+          <Link className="auth-text-button" href={path(`/auth?${new URLSearchParams({ mode: "login", next: storyPath })}`)}>{t("すでに登録済みの方はこちらからログイン")}</Link>
+          <ul className="start-assurances" aria-label={t("無料登録についてのご案内")}>
+            <li>{t("登録・入力途中では料金は発生しません")}</li>
+            <li>{t("内容と納期を確認したあとに注文できます")}</li>
+            <li>{t("写真は登録後にゆっくり選べます")}</li>
           </ul>
-          <Link className="start-return-link" href="/">今は登録せずトップへ戻る</Link>
+          <Link className="start-return-link" href={path("/")}>{t("今は登録せずトップへ戻る")}</Link>
         </section>
       </main>
     );
@@ -128,34 +125,35 @@ export function StoryStart({ initialPlanId }: { initialPlanId?: MemoryPlanId }) 
 
   return (
     <main className="start-page">
-      <Link className="auth-back" href="/">← トップへ戻る</Link>
+      <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} className="customer-language-link" />
+      <Link className="auth-back" href={path("/")}>{t("← トップへ戻る")}</Link>
       <section className="start-card">
         <p className="eyebrow">FIRST STEP · ABOUT 1 MINUTE</p>
-        <p className="start-step">1 / 2　思い出づくりの準備</p>
-        <h1>うちの子について、<br />最初に少しだけ教えてください。</h1>
-        <p className="start-lead">ここではまだ注文・決済されません。最初から5つの出来事を決める必要はなく、短い一言から始めて途中保存できます。</p>
-        <p className="consultation-steps start-consultation-steps">お名前 → 無料登録 → 写真と思い出を入力</p>
+        <p className="start-step">{t("1 / 2　思い出づくりの準備")}</p>
+        <h1>{t("うちの子について、")}<br />{t("最初に少しだけ教えてください。")}</h1>
+        <p className="start-lead">{t("ここではまだ注文・決済されません。最初から5つの出来事を決める必要はなく、短い一言から始めて途中保存できます。")}</p>
+        <p className="consultation-steps start-consultation-steps">{t("お名前 → 無料登録 → 写真と思い出を入力")}</p>
         <form className="start-form" onSubmit={submit}>
           <MemoryPlanChoice planId={planId} onChange={changePlan} />
           <label>
-            <span>愛犬のお名前 <em>必須</em></span>
-            <input required value={petName} onChange={(event) => setPetName(event.target.value)} placeholder="例：ひなた" />
+            <span>{t("愛犬のお名前 ")}<em>{t("必須")}</em></span>
+            <input required value={petName} onChange={(event) => setPetName(event.target.value)} placeholder={t("例：ひなた")} />
           </label>
           <fieldset>
-            <legend>どんな気持ちで残したいですか？</legend>
+            <legend>{t("どんな気持ちで残したいですか？")}</legend>
             {(["今の毎日を残したい", "大切な思い出を残したい", "記念日の贈り物にしたい"] as Purpose[]).map((option) => (
               <label key={option} className={purpose === option ? "selected" : ""}>
                 <input type="radio" name="purpose" value={option} checked={purpose === option} onChange={() => setPurpose(option)} />
-                <span>{option}</span>
+                <span>{t(option)}</span>
               </label>
             ))}
           </fieldset>
-          <button className="button button-primary" type="submit" disabled={loading}>{user ? "写真と思い出の入力へ →" : "無料登録へ進む →"}</button>
+          <button className="button button-primary" type="submit" disabled={loading}>{user ? t("写真と思い出の入力へ →") : t("無料登録へ進む →")}</button>
         </form>
-        <ul className="start-assurances" aria-label="お申し込み前のご案内">
-          <li>登録だけでは料金は発生しません</li>
-          <li>まず1つから。写真もあとでゆっくり選べます</li>
-          <li>入力途中でも保存して続けられます</li>
+        <ul className="start-assurances" aria-label={t("お申し込み前のご案内")}>
+          <li>{t("登録だけでは料金は発生しません")}</li>
+          <li>{t("まず1つから。写真もあとでゆっくり選べます")}</li>
+          <li>{t("入力途中でも保存して続けられます")}</li>
         </ul>
       </section>
     </main>
