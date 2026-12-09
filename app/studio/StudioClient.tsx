@@ -1442,7 +1442,7 @@ export function StudioClient() {
               >
                 {orders.map((item) => (
                   <option value={item.id} key={item.id}>
-                    {item.pet_name} · {getMemoryPlan(item.plan_id).name} · {item.order_number}
+                    {item.pet_name} · {customerPlanName(getMemoryPlan(item.plan_id), locale)} · {item.order_number}
                   </option>
                 ))}
               </select>
@@ -1497,7 +1497,9 @@ export function StudioClient() {
                 <h1>{order.pet_name}{t("ちゃんの制作室")}</h1>
                 <p>{t("写真の追加から完成まで、ひとつずつ進めます。")}</p>
                 <small className="studio-plan-summary">
-                  {customerPlanName(plan, locale)}{" · "}{t("5つの物語を各5秒で制作 · 完成約40秒 · 絵本")}{order.stills_revision_limit}{t("場面・映像")}{order.revision_limit}{t("場面まで修正")}{plan.includesLineStickers && t(" · LINEスタンプ8種類つき")}
+                  {customerPlanName(plan, locale)}{" · "}
+                  {t("5つの物語を各5秒で制作 · 完成約40秒 · 絵本{}場面・映像{}場面まで修正", order.stills_revision_limit, order.revision_limit)}
+                  {plan.includesLineStickers && t(" · LINEスタンプ8種類つき")}
                 </small>
               </div>
               <div className="order-meta">
