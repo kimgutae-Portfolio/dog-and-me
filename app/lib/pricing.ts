@@ -8,7 +8,7 @@ export const MEMORY_FILM_PRICING = {
 export const MEMORY_VIDEO_PRICING = {
   planId: "video-only",
   currency: "JPY",
-  price: 7_800,
+  price: 4_980,
   taxIncluded: true,
 } as const;
 

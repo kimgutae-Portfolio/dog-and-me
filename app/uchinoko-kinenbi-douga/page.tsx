@@ -3,6 +3,7 @@ import Link from "next/link";
 import { InfoPage } from "../components/InfoPage";
 import { SeoGuideLinks } from "../components/SeoGuideLinks";
 import { StartStoryLink } from "../components/StartStoryLink";
+import { formatYen, MEMORY_FILM_PRICING, MEMORY_VIDEO_PRICING } from "../lib/pricing";
 import { createGuideStructuredData } from "../lib/seo";
 
 const title = "うちの子記念日のプレゼント｜写真と思い出で作る動く絵本";
@@ -81,7 +82,7 @@ export default function UchinokoKinenbiPage() {
           <li>お届け内容：動画プランは約40秒の動く絵本MP4。ホームページ付きプランは、絵本ページ5枚・専用ホームページ・ミニキャラクター・LINEスタンプ8種類もお届けします。</li>
           <li>準備するもの：五つのエピソードと、それぞれの場面写真。贈り先のご家族が好きな写真を一緒に選ぶ方法もあります。</li>
           <li>納期：必要な素材とお支払いの確認後、通常3〜5日。確認や修正の時間もあるため、希望の記念日を相談時にお伝えください。お急ぎの場合は、申し込み前に納品可能日をご確認ください。</li>
-          <li>料金：動画プラン ¥7,800、ホームページ付きプラン ¥12,800（いずれも税込）。相談時点では料金は発生せず、物語案と条件を確認してから決済します。</li>
+          <li>料金：動画プラン ¥{formatYen(MEMORY_VIDEO_PRICING.price)}、ホームページ付きプラン ¥{formatYen(MEMORY_FILM_PRICING.price)}（いずれも税込）。相談時点では料金は発生せず、物語案と条件を確認してから決済します。</li>
         </ul>
         <Link className="text-link" href="/#plans">料金とプランの詳細を見る →</Link>
       </section>

@@ -32,6 +32,26 @@ $$;
 \endif
 \i supabase/migrations/202611190001_video_only_plan.sql
 
+insert into orders(id, plan_id, quoted_price, regular_price, status, payment_status)
+values
+  ('00000000-0000-0000-0000-000000000006', 'video-only', 7800, 7800, 'awaiting_materials', 'pending'),
+  ('00000000-0000-0000-0000-000000000007', 'video-only', 7800, 7800, 'concept_selected', 'invoice_sent');
+
+\i supabase/migrations/202612090001_video_plan_price_4980.sql
+
+do $$
+begin
+  if not exists (select 1 from orders where id = '00000000-0000-0000-0000-000000000006'
+    and quoted_price = 4980 and regular_price = 4980) then
+    raise exception 'Standard video draft did not receive the new price';
+  end if;
+  if not exists (select 1 from orders where id = '00000000-0000-0000-0000-000000000007'
+    and quoted_price = 7800 and regular_price = 7800) then
+    raise exception 'The submitted video quote changed';
+  end if;
+end;
+$$;
+
 create function public.test_expect_error(p_sql text, p_expected text)
 returns void language plpgsql as $$
 begin
@@ -86,7 +106,7 @@ begin
     and campaign_id is null and plan_id='memory-film'
     and terms_version='2026-08-23-revision-2-1-v1')
     or not public.order_has_current_consents(v_full) then raise exception 'Legacy full plan unsupported'; end if;
-  if not exists(select 1 from orders where id=v_video and quoted_price=7800 and regular_price=7800
+  if not exists(select 1 from orders where id=v_video and quoted_price=4980 and regular_price=4980
     and plan_id='video-only' and terms_version='2026-11-19-video-plan-v1')
     or not public.order_has_current_consents(v_video) then raise exception 'Video quote or consent incorrect'; end if;
   if exists(select 1 from line_sticker_deliveries where order_id=v_video)
@@ -116,7 +136,7 @@ begin
 
   select order_id into v_draft from public.create_memory_order(public.test_pricing_payload());
   perform public.set_memory_order_plan(v_draft,'video-only');
-  if (select quoted_price<>7800 or terms_version is not null or consented_at is not null from orders where id=v_draft)
+  if (select quoted_price<>4980 or terms_version is not null or consented_at is not null from orders where id=v_draft)
     or exists(select 1 from line_sticker_deliveries where order_id=v_draft)
     or public.order_has_current_consents(v_draft) then raise exception 'Switch failed to reprice or reset old terms'; end if;
   perform public.set_memory_order_plan(v_draft,'memory-film');
@@ -138,7 +158,7 @@ begin
   perform public.test_add_five_stories(v_video);
   perform public.submit_memory_order(v_video);
   if not exists(select 1 from orders where id=v_video and status='materials_submitted'
-    and quoted_price=7800 and regular_price=7800 and campaign_id is null)
+    and quoted_price=4980 and regular_price=4980 and campaign_id is null)
     then raise exception 'Video submitted at wrong price'; end if;
   perform public.test_expect_error(format('select public.set_memory_order_plan(%L::uuid,''memory-film'')',v_video),
     'Only an unpaid draft can change its plan.');
@@ -214,7 +234,7 @@ begin
   perform set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
   select * into v_result from public.create_memory_order(public.test_pricing_payload() ||
     '{"terms_version":"2026-11-19-video-plan-v1","plan_id":"video-only"}');
-  if v_result.quoted_price <> 7800 then raise exception 'Authenticated plan creation failed'; end if;
+  if v_result.quoted_price <> 4980 then raise exception 'Authenticated plan creation failed'; end if;
   perform public.set_memory_order_plan(v_result.order_id,'memory-film');
   begin
     perform public.memory_plan_price('video-only');

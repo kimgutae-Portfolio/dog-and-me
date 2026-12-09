@@ -12,7 +12,7 @@ const pricing = await import(`data:text/javascript;base64,${Buffer.from(compiled
 test("video-only pricing provides an MP4 plan without website or LINE benefits", () => {
   const plan = pricing.getMemoryPlan("video-only");
   assert.equal(plan.planId, "video-only");
-  assert.equal(plan.price, 7800);
+  assert.equal(plan.price, 4980);
   assert.equal(plan.currency, "JPY");
   assert.equal(plan.taxIncluded, true);
   assert.equal(plan.includesWebsite, false);
@@ -34,7 +34,7 @@ test("only exact catalog IDs qualify for plan input", () => {
   for (const value of ["memory-film", "video-only"]) {
     assert.equal(pricing.isMemoryPlanId(value), true);
   }
-  for (const value of [undefined, null, "", "video-only-extra", "full", 7800, {}]) {
+  for (const value of [undefined, null, "", "video-only-extra", "full", 4980, {}]) {
     assert.equal(pricing.isMemoryPlanId(value), false);
   }
 });

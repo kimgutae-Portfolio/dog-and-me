@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { InfoPage } from "../components/InfoPage";
+import { formatYen, MEMORY_FILM_PRICING, MEMORY_VIDEO_PRICING } from "../lib/pricing";
 
 export const metadata: Metadata = {
   title: "利用規約",
@@ -18,7 +19,7 @@ export default function TermsPage() {
         <h2>1. サービスについて</h2>
         <p>
           WAN
-          MEMORYは、愛犬の写真とエピソードをもとに、水彩とガッシュを基調としたオーダーメイドの「動く絵本」を制作するサービスです。5つの物語映像は各5秒で制作し、タイトル・エンディング・ページめくりを含む完成映像は約40秒です。動画プラン（7,800円・税込）は完成映像MP4を、ホームページ付きプラン（12,800円・税込）は完成映像に加えて絵本ページ5枚・専用ものがたりサイト・アルバム・ミニキャラクター・LINEスタンプ8種類をお届けします。両プランとも写真から読み取れる特徴とご家族の記憶をもとに新しい絵と物語を制作し、動画化する前にご確認いただきます。
+          MEMORYは、愛犬の写真とエピソードをもとに、水彩とガッシュを基調としたオーダーメイドの「動く絵本」を制作するサービスです。5つの物語映像は各5秒で制作し、タイトル・エンディング・ページめくりを含む完成映像は約40秒です。動画プラン（{formatYen(MEMORY_VIDEO_PRICING.price)}円・税込）は完成映像MP4を、ホームページ付きプラン（{formatYen(MEMORY_FILM_PRICING.price)}円・税込）は完成映像に加えて絵本ページ5枚・専用ものがたりサイト・アルバム・ミニキャラクター・LINEスタンプ8種類をお届けします。両プランとも写真から読み取れる特徴とご家族の記憶をもとに新しい絵と物語を制作し、動画化する前にご確認いただきます。
         </p>
       </section>
       <section>
