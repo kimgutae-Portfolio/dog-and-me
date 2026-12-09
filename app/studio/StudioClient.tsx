@@ -1309,7 +1309,7 @@ export function StudioClient() {
           </span>
         </Link>
         <nav>
-        <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} className="customer-language-link" />
+          <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} />
           <Link href={path("/")}>{t("ホーム")}</Link>
           {!readOnlyPreview && <Link href={path("/story")}>{t("新しい相談")}</Link>}
           {profile?.role === "admin" && <Link href="/admin">{t("運営管理")}</Link>}

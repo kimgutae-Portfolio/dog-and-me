@@ -419,7 +419,7 @@ export function AuthPanel({ initialMode }: { initialMode?: string } = {}) {
 
   return (
     <main className="auth-page">
-        <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} className="customer-language-link" />
+      <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} />
       <Link className="auth-back" href={path("/")}>{t("← トップへ戻る")}</Link>
       <section className="auth-card">
         <Link className="brand" href={path("/")}>

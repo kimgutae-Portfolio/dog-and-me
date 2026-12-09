@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CustomerLanguageLink } from "../components/CustomerLanguageLink";
 import { APPLICATIONS_OPEN, SUPPORT_EMAIL } from "../lib/site";
 import { formatYen, MEMORY_FILM_PRICING, MEMORY_VIDEO_PRICING } from "../lib/pricing";
 import styles from "./EnglishHome.module.css";
@@ -19,7 +20,8 @@ export default function EnglishHome() {
     <main className={styles.page}>
       <header className={styles.header}>
         <Link className="brand" href="/en"><span className="brand-mark" aria-hidden="true">WM</span><span className="brand-type">WAN MEMORY</span></Link>
-        <nav aria-label="Main navigation"><a href="#plans">Plans</a><Link href="/en/studio">Your studio</Link><Link href="/" lang="ja">日本語</Link></nav>
+        <nav aria-label="Main navigation"><a href="#plans">Plans</a><Link href="/en/studio">Your studio</Link></nav>
+        <CustomerLanguageLink to="ja" />
       </header>
       <section className={styles.hero}>
         <div>

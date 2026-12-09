@@ -95,7 +95,7 @@ export function StoryStart({ initialPlanId }: { initialPlanId?: MemoryPlanId }) 
     const cleanPetName = petName.trim();
     return (
       <main className="start-page">
-        <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} className="customer-language-link" />
+        <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} />
         <button className="auth-back start-back-button" type="button" onClick={() => setStep("details")}>{t("← 入力内容を確認する")}</button>
         <section className="start-card start-signup-card">
           <p className="eyebrow">SAVE &amp; CONTINUE</p>
@@ -125,7 +125,7 @@ export function StoryStart({ initialPlanId }: { initialPlanId?: MemoryPlanId }) 
 
   return (
     <main className="start-page">
-      <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} className="customer-language-link" />
+      <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} />
       <Link className="auth-back" href={path("/")}>{t("← トップへ戻る")}</Link>
       <section className="start-card">
         <p className="eyebrow">FIRST STEP · ABOUT 1 MINUTE</p>

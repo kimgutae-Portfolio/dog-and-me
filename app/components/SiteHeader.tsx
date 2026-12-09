@@ -24,6 +24,7 @@ export function SiteHeader() {
           <Link href="/#faq">よくある質問</Link>
           <AuthNavLink />
         </nav>
+        <CustomerLanguageLink to="en" />
         {APPLICATIONS_OPEN ? (
           <StartStoryLink className="header-cta" ctaLocation="header_desktop">
             物語をつくる <span aria-hidden="true">↗</span>
@@ -36,7 +37,6 @@ export function SiteHeader() {
             現在準備中
           </span>
         )}
-        <CustomerLanguageLink to="en" className="customer-language-link" />
         <details className="mobile-nav">
           <summary aria-label="メニューを開閉">
             <span />

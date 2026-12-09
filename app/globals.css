@@ -1535,7 +1535,7 @@ a.film-card-main { display: block; color: inherit; text-decoration: none; }
 .studio-page { width: 100%; min-height: 100vh; max-width: 100%; overflow-x: clip; background: #eeece6; }
 .studio-header { height: 76px; padding: 0 max(32px, calc((100vw - 1220px)/2)); display: flex; align-items: center; border-bottom: 1px solid var(--line); background: #f8f6f0; }
 .studio-header nav { margin-left: auto; display: flex; align-items: center; gap: 24px; }
-.studio-header nav a { color: var(--muted); font-size: 10px; }
+.studio-header nav a:not(.customer-language-link) { color: var(--muted); font-size: 10px; }
 .studio-header nav button { min-width: 40px; min-height: 40px; padding: 0 13px; border: 1px solid var(--line); border-radius: 22px; color: var(--muted); background: transparent; cursor: pointer; font-size: 10px; }
 .avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: white; background: var(--forest); font-size: 9px; }
 .studio-profile-menu { position: relative; }
@@ -2017,7 +2017,7 @@ a.film-card-main { display: block; color: inherit; text-decoration: none; }
   .missing-fields-panel button { grid-template-columns: 1fr auto; gap: 5px 12px; }
   .missing-fields-panel button span { grid-column: 1 / -1; }
   .studio-header { width: 100%; max-width: 100%; height: 68px; padding: 0 16px; }
-  .studio-header .brand-type, .studio-header nav a { display: none; }
+  .studio-header .brand-type, .studio-header nav a:not(.customer-language-link) { display: none; }
   .studio-header nav { gap: 10px; }
   .studio-header nav button { min-width: 44px; min-height: 44px; }
   .studio-shell { width: calc(100% - 40px); max-width: calc(100% - 40px); padding-top: 42px; }
@@ -3485,9 +3485,83 @@ button.memory-photo-add { width: 100%; color: inherit; font: inherit; }
 }
 
 .customer-language-link {
-  color: inherit;
-  font-size: .875rem;
-  flex-shrink: 0;
-  text-decoration: underline;
-  text-underline-offset: .2em;
+  min-height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #dbc5b8;
+  border-radius: 999px;
+  background: #fffbf4;
+  color: #5c3d39;
+  box-shadow: 0 2px 6px rgba(64, 59, 53, .08);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.customer-language-link:hover {
+  border-color: #bb8f84;
+  background: #f6e8e0;
+}
+.customer-language-link:focus-visible {
+  outline: 2px solid #ad6f70;
+  outline-offset: 3px;
+}
+.customer-language-globe {
+  width: 17px;
+  height: 17px;
+  position: relative;
+  border: 1.4px solid currentColor;
+  border-radius: 50%;
+  color: #955c5d;
+}
+.customer-language-globe::before,
+.customer-language-globe::after {
+  content: "";
+  position: absolute;
+}
+.customer-language-globe::before {
+  inset: -1px 3px;
+  border-inline: 1px solid currentColor;
+  border-radius: 50%;
+}
+.customer-language-globe::after {
+  inset: 50% 0 auto;
+  border-top: 1px solid currentColor;
+  transform: translateY(-50%);
+}
+.site-header .customer-language-link,
+.site-header .header-cta {
+  margin-left: clamp(14px, 2vw, 26px);
+}
+.wizard-header .customer-language-link {
+  margin-left: 16px;
+}
+.auth-page > .customer-language-link,
+.start-page > .customer-language-link {
+  position: absolute;
+  top: 30px;
+  right: 34px;
+}
+
+@media (901px <= width <= 1120px) {
+  .site-header .desktop-nav { gap: 16px; }
+  .site-header .header-cta { gap: 12px; padding-inline: 18px; }
+}
+@media (max-width: 900px) {
+  .site-header .customer-language-link { margin-left: auto; }
+  .site-header .mobile-nav { margin-left: 6px; }
+}
+@media (max-width: 640px) {
+  .customer-language-link { gap: 6px; padding-inline: 11px; }
+  .wizard-header .customer-language-link { margin-left: 8px; }
+  .auth-page > .customer-language-link,
+  .start-page > .customer-language-link { top: 24px; right: 20px; }
+}
+@media (max-width: 380px) {
+  .site-header .brand { gap: 8px; }
+  .site-header .brand-type { font-size: 13px; }
+  .site-header .brand-type small { display: none; }
 }

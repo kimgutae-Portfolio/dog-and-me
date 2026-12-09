@@ -1124,7 +1124,7 @@ export function StoryWizard() {
                 ? t("保存できません。通信をご確認ください")
                 : t("入力内容は自動保存されます")}
         </div>
-        <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} className="customer-language-link" />
+        <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} />
         <Link className="wizard-close" href={path("/")} aria-label={t("入力を閉じる")}>
           ×
         </Link>
