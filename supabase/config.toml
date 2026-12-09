@@ -10,6 +10,10 @@ enabled = true
 site_url = "https://www.wanmemory.com"
 additional_redirect_urls = ["https://www.wanmemory.com/**", "https://wanmemory.com/**", "http://localhost:3000/**"]
 
+[auth.email.template.confirmation]
+subject = '{{ if eq .Data.customer_locale "en" }}WAN MEMORY | Confirm your email address{{ else }}【WAN MEMORY】メールアドレスの確認をお願いします{{ end }}'
+content_path = "./supabase/templates/confirmation.html"
+
 [storage]
 enabled = true
 file_size_limit = "200MiB"
