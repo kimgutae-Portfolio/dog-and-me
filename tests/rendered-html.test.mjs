@@ -222,6 +222,30 @@ test("serves crawl controls and an absolute public sitemap", async () => {
   assert.doesNotMatch(sitemap, /\/auth|\/story|\/studio|\/admin/);
 });
 
+test("publishes and links the Japanese dog growth record guide", async () => {
+  const article = await render("/dog-growth-record");
+  assert.equal(article.status, 200);
+  const html = (await article.text()).replaceAll("<!-- -->", "");
+  const canonical = "https://www.wanmemory.com/dog-growth-record";
+  assert.ok(html.includes(`rel="canonical" href="${canonical}"`));
+  assert.match(html, /愛犬の成長記録の残し方/);
+  assert.match(html, /成長記録メモの例/);
+  assert.match(html, /¥4,980/);
+  assert.match(html, /href="\/start\?plan=video-only"/);
+
+  const jsonLd = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(jsonLd);
+  const posting = JSON.parse(jsonLd[1]).find((entry) => entry["@type"] === "BlogPosting");
+  assert.equal(posting.mainEntityOfPage["@id"], `${canonical}#webpage`);
+  assert.equal(posting.inLanguage, "ja-JP");
+
+  const guides = await render("/guides");
+  assert.match(await guides.text(), /href="\/dog-growth-record"/);
+  const sitemap = await render("/sitemap.xml");
+  assert.equal(sitemap.status, 200);
+  assert.match(await sitemap.text(), /<loc>http:\/\/localhost\/dog-growth-record<\/loc>/);
+});
+
 test("renders focused Japanese SEO guide pages", async () => {
   const expected = new Map([
     [

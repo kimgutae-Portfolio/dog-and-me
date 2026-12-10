@@ -14,6 +14,7 @@ export function GET(request: Request) {
     `${origin}/en`,
     `${origin}/guides`,
     `${origin}/inu-omoide-zukuri`,
+    `${origin}/dog-growth-record`,
     `${origin}/senior-dog-memories`,
     `${origin}/aiken-omoide-douga`,
     `${origin}/pet-loss-aiken-omoide`,

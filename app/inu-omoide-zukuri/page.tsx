@@ -202,6 +202,7 @@ export default function InuOmoideZukuriPage() {
         </div>
         <p>
           写真が多くて選べない場合は、<Link href="/aiken-shashin-seiri">愛犬の写真を整理・保存する方法</Link>も参考にしてください。
+          月ごとの変化を見返したい方には、<Link href="/dog-growth-record">月1枚から始める愛犬の成長記録</Link>で撮り方とメモの例を紹介しています。
         </p>
       </section>
 

@@ -1,0 +1,24 @@
+.photoTips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+  margin: 24px 0;
+}
+.photoTips figure { min-width: 0; margin: 0; }
+.photoTips img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.photoTips figcaption { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.photoTips ul { margin: 0; }
+:global(.info-content) .journalExamples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 640px) {
+  .photoTips { grid-template-columns: 1fr; gap: 16px; }
+  :global(.info-content) .journalExamples { grid-template-columns: 1fr; }
+}
