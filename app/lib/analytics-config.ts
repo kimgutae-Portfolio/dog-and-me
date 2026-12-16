@@ -6,10 +6,10 @@ export function isAnalyticsPath(pathname: string) {
       pathname === "/memory" || pathname.startsWith("/memory/") ||
       (pathname.startsWith("/film/") && pathname !== "/film/moka-demo")) return false;
   const knownFirstSegments = new Set([
-    "aiken-omoide-douga", "aiken-shashin-douga", "aiken-shashin-seiri", "aiken-photo-goods", "api",
+    "aiken-omoide-douga", "aiken-shashin-douga", "aikenka-present", "aiken-shashin-seiri", "aiken-photo-goods", "api",
     "auth", "contact", "dog-birthday-message", "dog-birthday-message-english", "dog-birthday-photo", "dog-growth-record", "dog-photo-guide", "dog-trip-photos", "film", "guides",
     "inu-omoide-zukuri", "legal", "pet-loss-aiken-omoide", "privacy", "senior-dog-memories", "story",
-    "start", "studio", "terms", "uchinoko-kinenbi-douga", "uchinoko-kinenbi-message",
+    "start", "studio", "terms", "uchinoko-illust", "uchinoko-kinenbi-douga", "uchinoko-kinenbi-message",
   ]);
   const firstSegment = pathname.split("/").filter(Boolean)[0];
   // The remaining top-level dynamic routes are customer website slugs.

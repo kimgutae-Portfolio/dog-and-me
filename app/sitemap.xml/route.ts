@@ -22,6 +22,8 @@ export function GET(request: Request) {
     `${origin}/aiken-shashin-douga`,
     `${origin}/aiken-shashin-seiri`,
     `${origin}/aiken-photo-goods`,
+    `${origin}/uchinoko-illust`,
+    `${origin}/aikenka-present`,
     `${origin}/uchinoko-kinenbi-douga`,
     `${origin}/dog-photo-guide`,
     `${origin}/dog-birthday-message`,
