@@ -70,7 +70,7 @@ export function MiruBeforeAfter({
       onPointerCancel={handlePointerUp}
       aria-label={`${beforeAlt}と${afterAlt}の比較`}
     >
-      <img className="miru-before-after-image" src={afterSrc} alt={afterAlt} />
+      <img className="miru-before-after-image" src={afterSrc} alt={afterAlt} loading="lazy" decoding="async" />
       <div
         className="miru-before-after-before"
         style={{ width: `${position}%` }}
@@ -80,6 +80,8 @@ export function MiruBeforeAfter({
           className="miru-before-after-image"
           src={beforeSrc}
           alt=""
+          loading="lazy"
+          decoding="async"
           style={{ width: position > 0 ? `${10000 / position}%` : "100%" }}
         />
       </div>

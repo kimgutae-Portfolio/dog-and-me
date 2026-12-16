@@ -60,7 +60,7 @@ function ReviewCard({ review }: { review: (typeof reviews)[number] }) {
       </blockquote>
       <figcaption>
         {review.hasArtwork && <span className={styles["home-review-character"]} role="img" aria-label={`${review.name}のキャラクター`}
-          style={{ backgroundImage: `url(/reviews/${review.id}/character.png)` }} />}
+          style={{ backgroundImage: `url(/reviews/${review.id}/character-avatar.webp)` }} />}
         <span>{review.name}のご家族より</span>
       </figcaption>
       {"website" in review && (

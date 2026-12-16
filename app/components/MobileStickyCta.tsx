@@ -10,12 +10,21 @@ export function MobileStickyCta() {
 
   useEffect(() => {
     const finalSection = document.querySelector(".final-cta");
+    const heroActions = document.querySelector(".storybook-hero-actions");
     const update = () => {
-      const scrolledPastHero = window.scrollY > window.innerHeight * 0.72;
+      // Keep one start action on screen from the first view: on phones the hero
+      // buttons sit below the fold, so hide this bar only while they are visible.
+      let heroActionsVisible = false;
+      if (heroActions) {
+        const rect = heroActions.getBoundingClientRect();
+        heroActionsVisible = rect.top < window.innerHeight && rect.bottom > 0;
+      } else {
+        heroActionsVisible = window.scrollY <= window.innerHeight * 0.72;
+      }
       const finalSectionVisible = finalSection
         ? finalSection.getBoundingClientRect().top < window.innerHeight * 0.9
         : false;
-      setVisible(scrolledPastHero && !finalSectionVisible);
+      setVisible(!heroActionsVisible && !finalSectionVisible);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
