@@ -1,0 +1,13 @@
+.scenes h3 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.examples img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: center 65%;
+  border-radius: 6px;
+}
