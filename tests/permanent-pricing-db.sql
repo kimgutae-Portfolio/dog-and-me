@@ -120,10 +120,10 @@ begin
     if sqlerrm <> 'current policy versions required' then raise; end if;
   end;
   begin
-    perform public.create_memory_order(public.test_pricing_payload() || '{"photo_rights_accepted":false}');
+    perform public.create_memory_order(public.test_pricing_payload() || '{"photo_rights_consent_accepted":false}');
     raise exception 'Missing photo rights consent accepted';
   exception when raise_exception then
-    if sqlerrm <> 'photo rights consent required' then raise; end if;
+    if sqlerrm <> 'photo usage rights consent required' then raise; end if;
   end;
   select order_id into v_order_id from public.create_memory_order(public.test_pricing_payload());
   if not exists(select 1 from orders where id=v_order_id and quoted_price=12800

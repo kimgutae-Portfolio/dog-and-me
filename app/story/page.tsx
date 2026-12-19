@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function StoryPage() {
+export default async function StoryPage({ searchParams }: { searchParams: Promise<{ plan?: string; purpose?: string }> }) {
   if (!APPLICATIONS_OPEN) {
     return (
       <InfoPage
@@ -53,5 +53,6 @@ export default function StoryPage() {
     );
   }
 
-  return <StoryWizard />;
+  const { plan, purpose } = await searchParams;
+  return <StoryWizard plan={plan} purpose={purpose} />;
 }

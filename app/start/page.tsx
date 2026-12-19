@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 export default async function StartPage({
   searchParams,
 }: {
-  searchParams: Promise<{ plan?: string | string[] }>;
+  searchParams: Promise<{ plan?: string | string[]; purpose?: string }>;
 }) {
-  const { plan } = await searchParams;
-  return <StoryStart initialPlanId={isMemoryPlanId(plan) ? plan : undefined} />;
+  const { plan, purpose } = await searchParams;
+  return <StoryStart purposeKey={purpose} initialPlanId={isMemoryPlanId(plan) ? plan : undefined} />;
 }

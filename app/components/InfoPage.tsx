@@ -1,3 +1,4 @@
+import { BrandLogo } from "./BrandLogo";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { SiteFooter } from "./SiteFooter";
@@ -15,14 +16,7 @@ export function InfoPage({ eyebrow, title, lead, articleClassName, children }: P
     <main className="info-page">
       <header className="info-header">
         <div className="shell">
-          <Link className="brand" href="/" aria-label="WAN MEMORY トップへ">
-            <span className="brand-mark" aria-hidden="true">
-              WM
-            </span>
-            <span className="brand-type">
-              WAN MEMORY<small>MOVING STORYBOOKS FOR YOUR DOG</small>
-            </span>
-          </Link>
+          <Link className="brand" href="/" aria-label="WAN MEMORY トップへ"><BrandLogo /></Link>
           <Link href="/">トップへ戻る</Link>
         </div>
       </header>

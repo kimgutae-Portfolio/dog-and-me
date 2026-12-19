@@ -40,11 +40,21 @@ create table public.assets (
 create table public.stripe_checkout_sessions (
   id uuid primary key default gen_random_uuid(), order_id uuid, status text
 );
-create function public.validate_people_photo_consent_payload(p_data jsonb)
-returns void language plpgsql as $$
+-- Match the consent contract in 202607250002_simplify_intake_consent.sql.
+create or replace function public.validate_people_photo_consent_payload(p_data jsonb)
+returns void
+language plpgsql
+set search_path = public
+as $$
 begin
-  if p_data ->> 'photo_rights_accepted' is distinct from 'true' then
-    raise exception 'photo rights consent required';
+  if coalesce(p_data ->> 'photo_rights_consent_accepted', 'false') <> 'true' then
+    raise exception 'photo usage rights consent required';
+  end if;
+  if p_data ->> 'photo_rights_consent_version' is distinct from '2026-07-25-photo-people-v2' then
+    raise exception 'current photo rights consent version required';
+  end if;
+  if p_data ->> 'people_policy_version' is distinct from '2026-07-25-people-policy-v2' then
+    raise exception 'current people policy version required';
   end if;
 end;
 $$;
@@ -56,11 +66,13 @@ $$;
 create function public.test_pricing_payload() returns jsonb language sql as $$
   select jsonb_build_object(
     'pet_name', 'モカ', 'breed', 'トイプードル', 'age_text', '5歳',
-    'purpose', '思い出', 'personality', jsonb_build_array('元気'),
+    'purpose', 'いまを残す', 'personality', jsonb_build_array('元気'),
     'favorite_memory', '毎日の散歩', 'message_to_pet', 'ありがとう',
     'style', '水彩', 'aspect_ratio', '9:16', 'bgm', 'やさしい',
     'consent_accepted', true, 'external_ai_consent_accepted', true,
-    'photo_rights_accepted', true,
+    'photo_rights_consent_accepted', true,
+    'photo_rights_consent_version', '2026-07-25-photo-people-v2',
+    'people_policy_version', '2026-07-25-people-policy-v2',
     'terms_version', '2026-08-23-revision-2-1-v1',
     'privacy_version', '2026-07-27',
     'ai_notice_version', '2026-08-23-revision-2-1-v1'

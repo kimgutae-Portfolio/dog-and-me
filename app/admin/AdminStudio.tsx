@@ -1,5 +1,7 @@
 "use client";
 
+import { orderPurpose } from "../lib/order-intent";
+import { BrandLogo } from "../components/BrandLogo";
 import Link from "next/link";
 import chatStyles from "./AdminChat.module.css";
 import { ClipZoomEditor, DEFAULT_ZOOM, type ClipZoom } from "./ClipZoomEditor";
@@ -2081,7 +2083,7 @@ export function AdminStudio() {
         name_kana: order.name_kana,
         breed: order.breed,
         age_text: order.age_text,
-        purpose: order.purpose,
+        purpose: orderPurpose(order),
         workflow_stage:
           productionFields.photoAnalysisStatus === "approved"
             ? "story_sources_approved"
@@ -3911,12 +3913,7 @@ export function AdminStudio() {
   return (
     <main className="admin-page">
       <header className="admin-header">
-        <Link className="brand" href="/">
-          <span className="brand-mark">WM</span>
-          <span className="brand-type">
-            WAN MEMORY<small>PRODUCTION ADMIN</small>
-          </span>
-        </Link>
+        <Link className="brand" href="/"><BrandLogo admin /></Link>
         <nav>
           <Link href="/studio">顧客制作室</Link>
           <span>{profile.full_name || profile.email}</span>
@@ -4939,7 +4936,7 @@ export function AdminStudio() {
                     <dl className="admin-story">
                       <div>
                         <dt>映像の目的</dt>
-                        <dd>{order.purpose}</dd>
+                        <dd>{orderPurpose(order)}</dd>
                       </div>
                       <div>
                         <dt>犬種・年齢</dt>

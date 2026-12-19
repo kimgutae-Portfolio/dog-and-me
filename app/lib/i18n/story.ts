@@ -1,4 +1,7 @@
 export const storyEnglish: Readonly<Record<string, string>> = {
+  "今の毎日を残したい": "Save our everyday moments",
+  "大切な思い出を残したい": "Remember a special time",
+  "記念日の贈り物にしたい": "Make a gift for a special occasion",
   "いまを残す": "Preserve everyday moments",
   "うちの子が主人公の動く絵本": "A moving storybook starring your dog",
   "水彩とガッシュで描く、やわらかな動く絵本": "A storybook illustrated in watercolor and gouache",

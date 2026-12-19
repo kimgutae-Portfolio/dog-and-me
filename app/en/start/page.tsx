@@ -4,7 +4,7 @@ import { StoryStart } from "../../start/StoryStart";
 
 export const metadata: Metadata = { title: "Start your story", robots: { index: false, follow: false } };
 
-export default async function EnglishStart({ searchParams }: { searchParams: Promise<{ plan?: string | string[] }> }) {
-  const { plan } = await searchParams;
-  return <StoryStart initialPlanId={isMemoryPlanId(plan) ? plan : "video-only"} />;
+export default async function EnglishStart({ searchParams }: { searchParams: Promise<{ plan?: string | string[]; purpose?: string }> }) {
+  const { plan, purpose } = await searchParams;
+  return <StoryStart purposeKey={purpose} initialPlanId={isMemoryPlanId(plan) ? plan : "video-only"} />;
 }

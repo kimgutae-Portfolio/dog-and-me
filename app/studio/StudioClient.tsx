@@ -2,6 +2,8 @@
 
 /* eslint-disable @next/next/no-img-element */
 
+import { orderPurpose } from "../lib/order-intent";
+import { BrandLogo } from "../components/BrandLogo";
 import { customerPlanName, type CustomerLocale } from "../lib/i18n/locale";
 import { CustomerLanguageLink } from "../components/CustomerLanguageLink";
 import { useCustomerLanguage } from "../lib/i18n/CustomerLanguage";
@@ -24,6 +26,7 @@ import { APPLICATIONS_OPEN } from "../lib/site";
 import { notifyAdminFromCustomer } from "../lib/adminPushClient";
 import { trackCommerceEvent, trackEvent, trackOnce } from "../lib/analytics";
 import { storybookCommerce } from "../lib/analytics-config";
+import { HOME_STUDIO_LOCATIONS } from "../lib/home-studio";
 import { getMemoryPlan } from "../lib/pricing";
 import { getSupabaseBrowserClient } from "../lib/supabase/client";
 import type {
@@ -42,6 +45,7 @@ import { ChatWidget } from "./ChatWidget";
 import { AccountDeletion } from "./AccountDeletion";
 import { MemoryShareManager } from "./MemoryShareManager";
 import { LineStickerPanel } from "./LineStickerPanel";
+import { StudioWelcome } from "./StudioWelcome";
 import {
   hasSeenPhotoUploadGuide,
   PhotoUploadGuideDialog,
@@ -161,10 +165,22 @@ export function StudioClient() {
   const requestedOrderId = searchParams.get("order") ?? "";
   const received = searchParams.get("received") === "1";
   const paymentResult = searchParams.get("payment");
+  const fromHome = searchParams.get("from") === "home" &&
+    !searchParams.has("order") && !searchParams.has("payment") && !searchParams.has("received");
+  const entryLocation = HOME_STUDIO_LOCATIONS.find((location) => location === searchParams.get("entry"));
+  const giftEntry = fromHome && entryLocation === "gift";
 
   useEffect(() => {
-    if (!authLoading && !user) router.replace(path(`/auth?${new URLSearchParams({ next: path("/studio") })}`));
-  }, [authLoading, path, router, user]);
+    if (authLoading) return;
+    if (fromHome) {
+      trackOnce("home-studio-view", () => trackEvent("home_studio_view", {
+        cta_location: entryLocation ?? "unknown",
+        signed_in: Boolean(user),
+      }));
+    } else if (!user) {
+      router.replace(path(`/auth?${new URLSearchParams({ next: path("/studio") })}`));
+    }
+  }, [authLoading, entryLocation, fromHome, path, router, user]);
 
   useEffect(() => {
     if (!profileMenuOpen) return;
@@ -293,11 +309,11 @@ export function StudioClient() {
   }, []);
 
   useEffect(() => {
-    const timer = user ? window.setTimeout(() => loadOrders(), 0) : undefined;
+    const timer = user && !giftEntry ? window.setTimeout(() => loadOrders(), 0) : undefined;
     return () => {
       if (timer) window.clearTimeout(timer);
     };
-  }, [loadOrders, user]);
+  }, [giftEntry, loadOrders, user]);
   useEffect(() => {
     const timer = selectedOrderId
       ? window.setTimeout(() => loadDetails(selectedOrderId), 0)
@@ -1294,20 +1310,17 @@ export function StudioClient() {
     setSendingStillsChange(false);
   };
 
+  if (!authLoading && fromHome && (!user || giftEntry)) {
+    return <StudioWelcome locale={locale} gift={giftEntry} signedIn={Boolean(user)} />;
+  }
+
   if (authLoading || loading || !user)
     return <div className="wizard-loading">{t("制作室を準備しています…")}</div>;
 
   return (
     <main className="studio-page">
       <header className="studio-header">
-        <Link className="brand" href={path("/")}>
-          <span className="brand-mark" aria-hidden="true">
-            WM
-          </span>
-          <span className="brand-type">
-            WAN MEMORY<small>MOVING STORYBOOKS FOR YOUR DOG</small>
-          </span>
-        </Link>
+        <Link className="brand" href={path("/")} aria-label="WAN MEMORY"><BrandLogo /></Link>
         <nav>
           <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} />
           <Link href={path("/")}>{t("ホーム")}</Link>
@@ -2475,7 +2488,7 @@ export function StudioClient() {
                         {order.breed}・{order.age_text}
                       </small>
                     </h3>
-                    <p>{order.purpose}</p>
+                    <p>{t(orderPurpose(order))}</p>
                     <dl>
                       <div>
                         <dt>{t("絵本の雰囲気")}</dt>

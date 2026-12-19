@@ -1,3 +1,6 @@
+import styles from "./Home.module.css";
+import { GiftIdeas } from "./components/GiftIdeas";
+import { PhotoAlbum } from "./components/PhotoAlbum";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -5,18 +8,10 @@ import { SiteFooter } from "./components/SiteFooter";
 import { SiteHeader } from "./components/SiteHeader";
 import { LivePriceCard } from "./components/LivePriceCard";
 import { MobileStickyCta } from "./components/MobileStickyCta";
-import { StartStoryLink } from "./components/StartStoryLink";
-import { HomeStoryMotion } from "./components/HomeStoryMotion";
+import { HomeStudioLink } from "./components/HomeStudioLink";
 import { HomeFilmPreview } from "./components/HomeFilmPreview";
 import { HomeReviews } from "./components/HomeReviews";
 import { HomeWorks } from "./components/HomeWorks";
-import { HeroMobileScene } from "./components/HeroMobileScene";
-import { ScrollHangingDog } from "./components/ScrollHangingDog";
-import {
-  HomeLineContact,
-  HomeLineContactLink,
-} from "./components/HomeLineContact";
-import { MiruBeforeAfter } from "./components/MiruBeforeAfter";
 import { formatYen, getMemoryPlan, MEMORY_FILM_PRICING, MEMORY_VIDEO_PRICING } from "./lib/pricing";
 import {
   APPLICATIONS_OPEN,
@@ -40,44 +35,6 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/", languages: { ja: "/", en: "/en" } },
 };
-
-const storyPages = [
-  {
-    number: "01",
-    label: "雨音を待つ玄関",
-    sentence: "雨の日も、扉の向こうを静かに待っていた。",
-    image: "/film/moka/01-storybook-rain.webp",
-    original: "/film/moka/06-rainy-entryway.webp",
-  },
-  {
-    number: "02",
-    label: "はじめての電車旅",
-    sentence: "小さな駅で、知らない景色が動きはじめた。",
-    image: "/film/moka/02-storybook-train.webp",
-    original: "/film/moka/07-first-train-trip.webp",
-  },
-  {
-    number: "03",
-    label: "パンの香る朝",
-    sentence: "いつもの朝には、好きな匂いとまなざしがある。",
-    image: "/film/moka/03-storybook-bread.webp",
-    original: "/film/moka/08-bread-morning.webp",
-  },
-  {
-    number: "04",
-    label: "銀杏色の散歩道",
-    sentence: "足もといっぱいの秋が、歩くたびに揺れた。",
-    image: "/film/moka/04-storybook-autumn.webp",
-    original: "/film/moka/09-autumn-ginkgo.webp",
-  },
-  {
-    number: "05",
-    label: "灯りを眺める夕べ",
-    sentence: "一日の終わりを、やわらかな灯りと分け合った。",
-    image: "/film/moka/05-storybook-lantern.webp",
-    original: "/film/moka/10-lantern-evening.webp",
-  },
-] as const;
 
 const productionSteps = [
   ["覚えていることを、ひとつずつ", "短い一言と、その日の写真1枚から始められます。途中保存しながら、あとで5つまでゆっくり追加できます。"],
@@ -205,7 +162,7 @@ export default async function Home() {
   ];
 
   return (
-    <main className="storybook-home">
+    <main className={styles.home}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -213,273 +170,76 @@ export default async function Home() {
         }}
       />
       <SiteHeader />
-      <ScrollHangingDog />
       <MobileStickyCta />
-      <HomeLineContact />
-      <HomeStoryMotion />
 
-      <section className="storybook-hero" aria-labelledby="hero-title">
-        <Image className="storybook-hero-image" src="/hero-owner-dog-rainy-home.png" alt="" fill priority sizes="100vw" aria-hidden="true" />
-        <div className="storybook-hero-wash" aria-hidden="true" />
-        <div className="shell storybook-hero-copy">
-          {!APPLICATIONS_OPEN && (
-            <aside className="prelaunch-status" role="status">
-              <span>COMING SOON</span>
-              <strong>{PRELAUNCH_TITLE}</strong>
-              <p>{PRELAUNCH_COPY}</p>
-            </aside>
-          )}
-          <p className="eyebrow">SEE THE COMPLETE WORK FIRST</p>
-          <h1 id="hero-title">
-            <span className="storybook-hero-title-intro">
-              <span>写真5枚から、</span>
-            </span>
-            <span className="storybook-hero-title-product">
-              <span>愛犬が主人公の、</span><span>動く絵本を。</span>
-            </span>
-          </h1>
-          <p className="storybook-hero-lead">
-            <span className="hero-desktop-lead-copy">
-            5つの思い出を水彩で描き、約40秒の物語に。
-            <br className="desktop-only" />
-            動画を保存するプランと、写真を増やせる専用ホームページ付きプランから選べます。
-            </span>
-            <span className="hero-mobile-lead-copy">写真と思い出から、うちの子の動く絵本を。</span>
-          </p>
-          <HeroMobileScene />
-          <div className="storybook-hero-offer" aria-label="制作プランの価格と内容">
-            <ul>
-              <li>約40秒の動く絵本</li>
-              <li>自分だけの物語とBGM</li>
-              <li>ホームページ付きも選べます</li>
-            </ul>
-            <div className="storybook-hero-offer-price">
-              <span>動画プラン</span>
-              <strong>
-                ¥{formatYen(MEMORY_VIDEO_PRICING.price)}<small>税込</small>
-              </strong>
+      <section className={styles.cover} aria-labelledby="hero-title">
+        <div className={styles.spread}>
+          <div className={styles.intro}>
+            <h1 id="hero-title">愛犬の写真が、<br />水彩アニメに。</h1>
+            <p>写真5枚と、あなたの思い出から。<br />スマホに保存できる約40秒の動画をつくります。</p>
+          </div>
+          <HomeFilmPreview />
+          <div className={styles.offer}>
+            <p className={styles.price}>動画プラン <strong>{formatYen(MEMORY_VIDEO_PRICING.price)}<span>円</span></strong>（税込）</p>
+            <div className={styles.actions} data-home-actions>
+              {APPLICATIONS_OPEN ? (
+                <HomeStudioLink className={styles.primary} location="hero">
+                  制作室を見る
+                </HomeStudioLink>
+              ) : <span>{PRELAUNCH_CTA}</span>}
+              <a className={styles.compare} href="#story-preview">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <circle cx="8" cy="9.5" r="1.7" />
+                  <path d="m3 18 5-5 3 3 5-6 6 7" />
+                </svg>
+                写真と比べる
+              </a>
             </div>
-            <p><strong>物語案の確認までは無料。</strong>注文・決済は内容を見てからです。</p>
+            <p className={styles.note}>
+              {APPLICATIONS_OPEN ? "登録せずに見られます。物語案の確認まで無料です。" : PRELAUNCH_TITLE}
+            </p>
           </div>
-          <div className="storybook-hero-actions">
-            <Link className="button button-primary storybook-hero-demo-cta" href="/film/moka-demo">
-              実際の完成作品を見る <span aria-hidden="true">↗</span>
-            </Link>
-            {APPLICATIONS_OPEN ? (
-              <div className="consultation-action">
-                <p className="consultation-steps">お名前 → 無料登録 → 写真と思い出を入力</p>
-                <StartStoryLink className="button button-outline" ctaLocation="home_hero" planId="video-only">
-                  うちの子の制作相談を始める <span aria-hidden="true">→</span>
-                </StartStoryLink>
-              </div>
-            ) : (
-              <span className="button button-prelaunch" aria-disabled="true">{PRELAUNCH_CTA}</span>
-            )}
-          </div>
-          <span className="storybook-hero-note">
-            STORYBOOK + WEBSITE SAMPLE · モカと、五つの記憶
-          </span>
         </div>
       </section>
 
-      <section className="storybook-film-showcase storybook-complete-experience section" id="sample-film">
-        <div className="shell">
-          <p className="storybook-mobile-result-kicker">
-            <span>01 / COMPLETE WORK</span>
-            まず、完成作品をご覧ください。
-          </p>
-          <div className="storybook-heading">
-            <div>
-              <p className="eyebrow">
-                <span className="storybook-complete-desktop-copy">A COMPLETE MOVING STORYBOOK + A WEBSITE JUST FOR YOUR DOG</span>
-                <span className="storybook-complete-mobile-copy">STORYBOOK + WEBSITE</span>
-              </p>
-              <h2 className="storybook-complete-desktop-copy">
-                一冊の物語と、
-                <br />
-                その子だけの場所を。
-              </h2>
-              <h2 className="storybook-complete-mobile-copy">
-                見て、残して、<br />育てていく。
-              </h2>
-            </div>
-            <p className="storybook-complete-desktop-copy">
-              5つの思い出を、水彩で描く一冊の動く絵本に。
-              <br />
-              約40秒の物語に。ホームページ付きプランでは、絵本ページも一緒にお届けします。
-            </p>
-            <p className="storybook-complete-mobile-copy">
-              覚えている出来事をひとつずつ伺い、5つの場面を一冊の動く絵本に。約40秒の物語としてお届けします。
-            </p>
+      <HomeWorks />
+      <GiftIdeas />
+
+      <section className={styles.comparison} id="story-preview" aria-labelledby="comparison-title">
+        <div className={styles.spread}>
+          <div>
+            <h2 id="comparison-title">写真から、<br className={styles.wide} />動画の一場面へ。</h2>
+            <p>モカの写真と、動画のために描いた水彩画です。<br className={styles.wide} />毛色や表情を見ながら一枚ずつ描き、<br className={styles.wide} />しぐさや背景に動きを加えます。</p>
+            <p>5つの場面に音楽と字幕を添えて、<br className={styles.wide} />1本の動画（MP4）でお届けします。</p>
           </div>
-          <ul className="storybook-complete-includes" aria-label="ホームページ付きプランに含まれるもの">
-            <li><span>01</span><strong>約40秒の動く絵本</strong><small>5つの思い出を一つの物語に</small></li>
-            <li><span>02</span><strong>水彩絵本ページ5枚</strong><small>ホームページ付きプランで納品</small></li>
-            <li><span>03</span><strong>専用ホームページ</strong><small>ホームページ付きプラン・月額なし</small></li>
-            <li><span>04</span><strong>ミニキャラクター</strong><small>ホームページ付きプランでご案内</small></li>
-            <li><span>05</span><strong>LINEスタンプ8種類</strong><small>ホームページ付きプランに含みます</small></li>
-          </ul>
-          <div className="storybook-phone-features">
-            <div className="storybook-phone-features-heading">
-              <p className="eyebrow">WHAT YOU CAN DO ON YOUR WEBSITE</p>
-              <h3>届くホームページを、<br />実際のスマホ画面で。</h3>
-              <p>完成した作品を見るだけでなく、その後の写真も増やしながら、ご家族でいつでも見返せます。</p>
-            </div>
-            <div className="storybook-phone-feature-grid">
-              {[
-                ["01", "動く絵本をいつでも再生", "約40秒の完成映像と5枚の絵本ページを、専用URLから見返せます。", "/film/moka/05-storybook-lantern.webp", "モカの動く絵本を再生するスマホ画面"],
-                ["02", "完成後も写真を追加", "新しい日々の写真をアルバムに追加して、その子の場所を育てていけます。", "/film/moka/09-autumn-ginkgo.webp", "モカの写真アルバムを表示するスマホ画面"],
-                ["03", "家族にURLで共有", "アプリのインストールなし。離れているご家族も同じページを開けます。", "/film/moka/02-storybook-train.webp", "モカの専用ホームページを家族と見るスマホ画面"],
-              ].map(([number, title, copy, image, alt]) => (
-                <article key={number}>
-                  <div className="storybook-phone-frame">
-                    <div className="storybook-phone-status" aria-hidden="true"><span>9:41</span><i /></div>
-                    <div className="storybook-phone-screen">
-                      <Image src={image} alt={alt} fill sizes="(max-width: 640px) 58vw, 210px" />
-                      <div className="storybook-phone-screen-shade" aria-hidden="true" />
-                      <span>MOKA&apos;S WEBSITE</span>
-                      <strong>{title}</strong>
-                    </div>
-                    <div className="storybook-phone-nav" aria-hidden="true"><i /><i /><i /></div>
-                  </div>
-                  <div className="storybook-phone-feature-copy">
-                    <span>{number}</span>
-                    <strong>{title}</strong>
-                    <p>{copy}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-            <Link className="button button-primary storybook-phone-demo-link" href="/film/moka-demo">
-              実際の完成ホームページを開く <span aria-hidden="true">↗</span>
-            </Link>
-          </div>
-          <div className="storybook-complete-website">
-            <div className="storybook-complete-site-preview" aria-label="モカ専用ホームページのイメージ">
-              <div className="storybook-complete-browser-bar" aria-hidden="true">
-                <i /><i /><i /><span>MOKA&apos;S OWN WEBSITE</span>
-              </div>
-              <div className="storybook-complete-site-canvas">
-                <Image
-                  src="/film/moka/05-storybook-lantern.webp"
-                  alt="モカ専用ホームページのメイン画面"
-                  fill
-                  sizes="(max-width: 900px) 90vw, 52vw"
-                />
-                <div className="storybook-complete-site-shade" aria-hidden="true" />
-                <div className="storybook-complete-site-title">
-                  <span>MOKA &amp; FIVE MEMORIES</span>
-                  <strong>いつでも会える、<br />モカだけの場所。</strong>
-                </div>
-                <div className="storybook-complete-site-cards" aria-hidden="true">
-                  <div><Image src="/film/moka/02-storybook-train.webp" alt="" width={180} height={110} /><span>STORYBOOK</span></div>
-                  <div><Image src="/film/moka/09-autumn-ginkgo.webp" alt="" width={180} height={110} /><span>PHOTO ALBUM</span></div>
-                  <div><Image src="/film/moka/03-storybook-bread.webp" alt="" width={180} height={110} /><span>FAMILY LETTER</span></div>
-                </div>
-                <div className="storybook-complete-site-character" aria-hidden="true">
-                  <div>ぼくのページも、<br />できあがるよ。</div>
-                  <Image src="/film/moka/character/frames/head-tilt.png" alt="" width={362} height={362} />
-                </div>
-              </div>
-              <HomeFilmPreview />
-            </div>
-          </div>
+          <PhotoAlbum />
         </div>
       </section>
 
       <HomeReviews />
-      <HomeWorks />
 
-      <section className="storybook-preview section" id="story-preview">
+      <section className={styles.feature} aria-labelledby="website-title">
         <div className="shell">
-          <div className="storybook-heading">
-            <div>
-              <p className="eyebrow">FIVE MEMORIES OF MOKA</p>
-              <h2>
-                雨の日も、旅の日も、
-                <br />
-                モカらしい一ページに。
-              </h2>
-            </div>
-            <p>
-              カードを横に送り、中央のつまみを左右に動かすと、
-              <br />
-              元の写真と描き下ろしたページを見比べられます。
-            </p>
-          </div>
-          <div className="storybook-memory-scroll" aria-label="モカの五つの思い出">
-            <ol className="storybook-memory-track">
-              {storyPages.map((page) => (
-                <li key={page.number}>
-                  <figure>
-                    <MiruBeforeAfter
-                      beforeSrc={page.original}
-                      afterSrc={page.image}
-                      beforeAlt={`${page.label}の元写真`}
-                      afterAlt={`動く絵本「${page.label}」の完成ページ`}
-                    />
-                    <figcaption>
-                      <span>{page.number}</span>
-                      <strong>{page.label}</strong>
-                    </figcaption>
-                  </figure>
-                  <blockquote>{page.sentence}</blockquote>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <p className="storybook-memory-scroll-note">
-            <span aria-hidden="true">←</span> 横にスクロールして5つの思い出を見る <span aria-hidden="true">→</span>
-          </p>
-          <Link
-            className="button button-outline storybook-preview-link"
-            href="/film/moka-demo"
-          >
-            モカの作品ページを見る →
-          </Link>
-        </div>
-      </section>
-
-      <section className="storybook-line-stickers section" id="line-stickers">
-        <div className="shell">
-          <div className="storybook-line-sticker-heading">
-            <div>
-              <p className="eyebrow">ホームページ付きプランの特典</p>
-              <h2>
-                物語のキャラクターを、<br />LINEスタンプにも。
-              </h2>
-            </div>
-            <div className="storybook-line-sticker-offer">
-              <span>ホームページ付きプラン</span>
-              <strong>8種類を制作</strong>
-              <small>追加の制作料金なし</small>
-            </div>
-          </div>
-          <div className="storybook-line-sticker-showcase">
-            <div className="storybook-line-sticker-preview">
-              <Image
-                src="/film/moka/line-stickers-preview-v2.png"
-                alt="モカのキャラクターから作った、わん付きLINEスタンプ8種類"
-                width={1536}
-                height={1024}
-                sizes="(max-width: 640px) calc(100vw - 36px), 1120px"
-              />
-            </div>
-            <div className="storybook-line-sticker-copy">
-              <p>
-                ホームページ付きプランでは、専用キャラクターから毎日使いやすい8種類を制作します。
-              </p>
-              <small>
-                LINEで実際に使用する際は、LINE STOREでのスタンプ購入代金が別途必要です。文言指定・個別修正は含まれません。
-              </small>
-            </div>
+          <Image src="/film/moka/05-storybook-lantern.webp" width={900} height={507}
+            sizes="(max-width: 760px) 100vw, 50vw" alt="窓辺で灯りを眺めるモカの絵本ページ" />
+          <div>
+            <p className={styles.label}>ホームページ付きプラン</p>
+            <h2 id="website-title">家族でひらける、<br />うちの子のアルバム。</h2>
+            <p>動く絵本と5枚の水彩画を、愛犬専用のホームページに。完成後も写真を追加でき、ご家族にはURLを送るだけで共有できます。</p>
+            <Link href="/film/moka-demo">モカの完成サイトを見る</Link>
+            <details id="line-stickers">
+              <summary>特典のLINEスタンプ8種類を見る</summary>
+              <Image src="/film/moka/line-stickers-preview-v2.png" alt="モカのLINEスタンプ8種類"
+                width={1536} height={1024} sizes="(max-width: 760px) 90vw, 450px" />
+              <p>追加の制作料金はかかりません。LINEでの利用には別途LINE STOREでの購入が必要です。文言指定・個別修正は含まれません。</p>
+            </details>
           </div>
         </div>
       </section>
 
       <section className="process-section section" id="flow">
         <div className="shell">
-          <p className="eyebrow">HOW YOUR STORYBOOK IS MADE</p>
           <div className="process-head">
             <h2>ご相談からお届けまで。</h2>
             <p>まずは写真と思い出を。物語案と料金に納得してから、ご注文いただけます。</p>
@@ -519,7 +279,6 @@ export default async function Home() {
         <div className="shell">
           <div className="pricing-heading">
             <div>
-              <p className="eyebrow">制作プラン</p>
               <h2>2つの制作プラン</h2>
             </div>
             <p>完成映像を保存する動画プランと、写真を増やせるホームページ付きプラン。どちらも5つの思い出を約40秒の物語にします。</p>
@@ -534,7 +293,6 @@ export default async function Home() {
       <section className="faq-section section" id="faq">
         <div className="shell faq-grid">
           <div>
-            <p className="eyebrow">FAQ</p>
             <h2>よくあるご質問</h2>
             <p className="faq-lead">
               写真が少なくても、まだ物語がまとまっていなくても大丈夫です。
@@ -554,37 +312,13 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="final-cta storybook-final-cta">
-        <div className="shell final-cta-inner">
-          <p className="eyebrow light">OPEN YOUR STORYBOOK &amp; WEBSITE</p>
-          <h2>
-            その子の物語と、
-            <br />
-            これから育つ居場所を。
-          </h2>
-          <p>
-            {APPLICATIONS_OPEN
-              ? `動画プラン ¥${formatYen(MEMORY_VIDEO_PRICING.price)} ／ ホームページ付き ¥${formatYen(MEMORY_FILM_PRICING.price)}（いずれも税込）。相談時点では料金は発生しません。`
-              : PRELAUNCH_COPY}
-          </p>
-          <div className="storybook-final-actions">
-            {APPLICATIONS_OPEN ? (
-              <div className="consultation-action">
-                <p className="consultation-steps">お名前 → 無料登録 → 写真と思い出を入力</p>
-                <StartStoryLink className="button button-cream" ctaLocation="home_footer">
-                  うちの子の制作相談を始める →
-                </StartStoryLink>
-              </div>
-            ) : (
-              <span
-                className="button button-prelaunch button-prelaunch-light"
-                aria-disabled="true"
-              >
-                {PRELAUNCH_CTA}
-              </span>
-            )}
-            <HomeLineContactLink />
-          </div>
+      <section className="final-cta">
+        <div className="shell">
+          <h2>最初の一枚は、<br className={styles.narrow} />どの写真にしますか。</h2>
+          <p>{APPLICATIONS_OPEN ? "制作室で、写真の準備からお届けまでの流れをご覧ください。" : PRELAUNCH_COPY}</p>
+          {APPLICATIONS_OPEN ? (
+            <HomeStudioLink className={styles.primary} location="footer">制作室を見る</HomeStudioLink>
+          ) : <span>{PRELAUNCH_CTA}</span>}
         </div>
       </section>
 

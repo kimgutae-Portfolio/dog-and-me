@@ -46,7 +46,7 @@ test("server-renders the Japanese landing page", async () => {
 
   const html = await response.text();
   assert.match(html, /<html lang="ja">/i);
-  assert.match(html, /うちの子が主人公になる/);
+  assert.match(html, /愛犬の写真が、<br\s*\/?>水彩アニメに。/);
   assert.match(html, /WAN MEMORY/);
   assert.match(
     html,
@@ -69,11 +69,14 @@ test("server-renders the Japanese landing page", async () => {
     structuredData.map((entry) => entry["@type"]),
     ["WebSite", "Organization", "Service", "FAQPage"],
   );
-  assert.equal(
-    structuredData.find((entry) => entry["@type"] === "Service").offers
-      .availability,
-    "https://schema.org/InStock",
-  );
+  const offers = structuredData.find((entry) => entry["@type"] === "Service").offers;
+  assert.deepEqual(offers.map(({ name, price }) => [name, price]), [
+    ["動画プラン", 4980], ["絵本＋ホームページプラン", 12800],
+  ]);
+  for (const offer of offers) {
+    assert.equal(offer.priceCurrency, "JPY");
+    assert.equal(offer.availability, "https://schema.org/InStock");
+  }
   assert.equal(structuredData.at(-1).mainEntity.length, 13);
   assert.deepEqual(
     structuredData.find((entry) => entry["@type"] === "Organization").sameAs,
@@ -81,72 +84,66 @@ test("server-renders the Japanese landing page", async () => {
   );
   assert.match(html, /href="https:\/\/www\.instagram\.com\/wanmemory\.official\/"/);
   assert.doesNotMatch(html, /現在、正式公開に向けて準備中です/);
-  assert.match(html, /物語をつくる/);
-  assert.match(
-    html,
-    /A COMPLETE MOVING STORYBOOK \+ A WEBSITE JUST FOR YOUR DOG/,
-  );
-  assert.match(html, /一冊の物語と/);
-  assert.match(html, /まず、完成作品をご覧ください/);
-  assert.match(html, /見て、残して、/);
-  assert.match(html, /覚えている出来事をひとつずつ伺い/);
-  assert.match(html, /約40秒の物語として、絵本ページとともにお届けします/);
+  assert.match(html, /制作室を見る/);
+  assert.match(html, /スマホに保存できる約40秒の動画をつくります/);
+  assert.match(html, /モカの完成動画を見る（39秒・音声あり）/);
+  assert.match(html, /水彩アニメの制作例/);
+  assert.match(html, /写真と比べる/);
+  assert.match(html, /しぐさや背景に動きを加えます/);
   assert.match(html, /動画を見る/);
-  assert.match(html, /完成ホームページを見る/);
+  assert.match(html, /モカの完成サイトを見る/);
   assert.doesNotMatch(html, /storybook-film-frame/);
   assert.match(html, /専用ホームページ/);
-  assert.match(html, /水彩絵本ページ5枚/);
+  assert.match(html, /水彩・ガッシュの絵本ページ5枚を納品/);
   assert.match(html, /写真アルバム/);
   assert.match(html, /ミニキャラクター/);
-  assert.match(
-    html,
-    /storybook-film-showcase storybook-complete-experience section/,
-  );
-  assert.doesNotMatch(html, /storybook-personal-site section/);
-  assert.match(html, /href="\/start"/);
-  assert.match(html, /写真そっくりの実写として再現するのではなく/);
+  assert.match(html, /id="sample-film"/);
+  assert.match(html, /id="story-preview"/);
+  assert.match(html, /id="gifts"/);
+  assert.match(html, /贈り物の相談をする/);
+  assert.match(html, /ご両親へ/);
+  assert.match(html, /パートナーへ/);
+  assert.match(html, /離れて暮らす家族へ/);
+  for (const plan of ["video-only", "memory-film"]) {
+    assert.ok(html.includes(`href="/start?plan=${plan}"`));
+  }
+  assert.match(html, /一冊分の絵本ページを新しく描きます/);
   assert.match(html, /水彩・ガッシュ/);
-  assert.match(html, /その子だけの場所を/);
-  assert.match(html, /LINE STICKERS INCLUDED/);
+  assert.match(html, /家族でひらける/);
+  assert.match(html, /特典のLINEスタンプ8種類を見る/);
   assert.doesNotMatch(html, /オープン記念に/);
   assert.match(html, /制作料金/);
   assert.match(html, /line-stickers-preview-v2\.png/);
   assert.doesNotMatch(html, /YOU SHARE THE MEMORIES|TWO STORY DIRECTIONS/);
-  assert.match(html, /ホームページで受け取る/);
+  assert.match(html, /ホームページ付きプラン/);
   assert.match(html, /専用ものがたりサイト/);
   assert.match(html, /公開期限・月額料金なし/);
   assert.match(html, /月額料金なし/);
-  assert.match(html, /現在お届けする専用サイトの閲覧はそのまま続けられます/);
+  assert.match(html, /専用URLからいつでも見返せます/);
   assert.match(html, /専用ものがたりサイトは、いつまで見られますか/);
-  assert.match(html, /hero-owner-dog-rainy-home\.png/);
-  assert.match(html, /物語案の確認までは無料/);
+  assert.match(html, /home-preview\.mp4/);
+  assert.match(html, /物語案の確認まで無料/);
   assert.match(html, /通常3〜5日が目安/);
-  assert.ok(
-    html.indexOf("A COMPLETE MOVING STORYBOOK") <
-      html.indexOf("FIVE MEMORIES OF MOKA"),
-    "the completed film should be the first full section after the hero",
-  );
+  const sections = ["sample-film", "works", "gifts", "story-preview", "plans"];
+  const positions = sections.map(id => html.indexOf(`id="${id}"`));
+  assert.ok(positions.every((pos, i) => pos >= 0 && (!i || pos > positions[i-1])));
   assert.doesNotMatch(html, /NOT A RE-CREATION, A NEW STORY/);
   assert.doesNotMatch(
     html,
     /家族共有URL|家族へ共有する|ご家族にはログイン不要/,
   );
-  assert.match(html, /完成ホームページを見る/);
-  assert.match(html, /実際の完成ホームページを開く/);
-  assert.match(html, /動く絵本をいつでも再生/);
+  assert.match(html, /href="\/film\/moka-demo"/);
   assert.match(html, /完成後も写真を追加/);
-  assert.match(html, /家族にURLで共有/);
-  assert.match(html, /class="home-line-contact"/);
-  assert.match(html, /href="https:\/\/lin\.ee\/9ejBIax"/);
-  assert.match(html, /aria-label="LINEで相談する"/);
-  assert.match(html, /LINEで相談する/);
-  assert.equal((html.match(/href="https:\/\/lin\.ee\/9ejBIax"/g) ?? []).length, 2);
-  assert.match(html, /storybook-final-cta/);
+  assert.match(html, /ご家族にはURLを送るだけで共有できます/);
+  assert.doesNotMatch(html, /home-line-contact|lin\.ee\/9ejBIax|LINEで相談する/);
+  assert.match(html, /class="final-cta"/);
   assert.match(html, /動く絵本/);
   assert.doesNotMatch(html, /初期(?:<!-- -->)?20(?:<!-- -->)?組/);
   assert.match(html, /12,800/);
   assert.doesNotMatch(html, /14,800|16,800|19,800/);
-  assert.match(html, /ONE STORYBOOK \+ WEBSITE PLAN/);
+  assert.match(html, /STORYBOOK MOVIE/);
+  assert.match(html, /STORYBOOK \+ WEBSITE/);
+  assert.match(html, /4,980/);
   assert.doesNotMatch(html, />ONE STORYBOOK PLAN</);
   assert.doesNotMatch(html, /通常価格/);
   assert.match(html, /税込/);
@@ -156,19 +153,19 @@ test("server-renders the Japanese landing page", async () => {
   assert.match(html, /物語案2案/);
   assert.match(html, /うちの子LINEスタンプ8種類/);
   assert.doesNotMatch(html, /5つの物語を各5秒で制作/);
-  assert.match(html, /5つの思い出をつないだ約40秒の動く絵本/);
-  assert.match(html, /完成した動く絵本 · 39秒/);
+  assert.match(html, /5つの思い出を、約40秒の動く絵本に/);
+  assert.match(html, /0:39/);
   assert.doesNotMatch(html, /メインエピソードを選ぶ工程はありません/);
   assert.match(html, /送った写真は変更できますか/);
   assert.match(html, /担当者が個別に変更を許可すると/);
-  assert.match(html, /うちの子の動く絵本/);
+  assert.match(html, /うちの子のアルバム/);
   assert.doesNotMatch(
     html,
     /虹の橋|メモリアル|Gentle memorial|先に旅立|空へ続く/,
   );
-  assert.match(html, /BGM・場面ごとの物語字幕/);
+  assert.match(html, /約40秒のMP4・BGM・物語字幕/);
   assert.doesNotMatch(html, /少し先で、待っているね|ナレーション・字幕/);
-  assert.match(html, /FIVE MEMORIES OF MOKA/);
+  assert.match(html, /5つの場面に音楽と字幕を添えて/);
   assert.doesNotMatch(html, /メモリーショート/);
   assert.doesNotMatch(html, /MEMORIAL SIGNATURE|49,800/);
   assert.doesNotMatch(
@@ -254,11 +251,11 @@ test("renders focused Japanese SEO guide pages", async () => {
     ],
     [
       "/aiken-omoide-douga",
-      ["愛犬の写真から、一冊のような物語を", "愛犬の写真からつくる動く絵本"],
+      ["愛犬の思い出を残す、わが家に合う方法。", "愛犬の思い出を残す方法"],
     ],
     [
       "/aiken-shashin-douga",
-      ["愛犬の写真を、思い出が伝わる動画に", "愛犬の写真を動画にする方法"],
+      ["愛犬の写真で動画を作成するには？", "愛犬の写真で動画を作成する方法"],
     ],
     [
       "/aiken-shashin-seiri",
@@ -266,7 +263,7 @@ test("renders focused Japanese SEO guide pages", async () => {
     ],
     [
       "/uchinoko-kinenbi-douga",
-      ["家族になった日を、物語のはじまりに", "うちの子記念日を動く絵本に"],
+      ["うちの子記念日に、思い出を残すプレゼント。", "うちの子記念日のプレゼント"],
     ],
     [
       "/dog-photo-guide",
@@ -472,7 +469,7 @@ test("delivered personal sites stay public and album access stays scoped", async
   ]);
   assert.match(manager, /このURLが、その子だけのホームページです/);
   assert.match(manager, /LINEなどで共有/);
-  assert.match(manager, /\$\{order\.pet_name\}との思い出｜WAN MEMORY/);
+  assert.match(manager, /t\("\{\}との思い出｜WAN MEMORY", order\.pet_name\)/);
   assert.match(manager, /制作に使った写真も、完成後に追加した写真もここでまとめて管理します/);
   assert.match(manager, /新しい写真を追加/);
   assert.match(manager, /uploadLifetimeAlbumImages/);
@@ -529,9 +526,9 @@ test("delivered personal sites stay public and album access stays scoped", async
   assert.match(migration, /where share_links\.token = p_token/);
   assert.match(manager, /share-copy-popup/);
   assert.match(manager, /URLをコピーしました/);
-  assert.match(manager, /customer_slug/);
+  assert.match(manager, /memoryAddressPath\(share\.custom_slug \|\| share\.initial_slug\)/);
   assert.match(manager, /完成すると、専用ホームページが自動で公開されます/);
-  assert.match(manager, /公開期限や月額料金なく/);
+  assert.match(manager, /公開期限・月額料金はありません/);
   assert.match(manager, /order\.status === "delivered"/);
   assert.doesNotMatch(manager, /共有を停止する|家族共有を始める|共有URLを新しく発行する/);
   assert.match(slugMigration, /get_shared_memory_by_slug/);
@@ -723,7 +720,7 @@ test("guards generated character sprites against frame-edge bleed", async () => 
     "utf8",
   );
 
-  assert.match(studio, /WEBSITE CHARACTER SPRITE PRODUCTION v1\.2/);
+  assert.match(studio, /WEBSITE CHARACTER SPRITE PRODUCTION v1\.3/);
   assert.match(studio, /transparent_gutter_percent: 8/);
   assert.match(studio, /black_white_magenta_background_check/);
   assert.match(studio, /forbid_cross_cell_bleed: true/);
@@ -835,9 +832,10 @@ test("the guided start stores the dog name and the signup and story forms reuse 
   assert.match(site, /START_STORY_HREF = "\/start"/);
   assert.match(storyStart, /STORY_START_STORAGE_KEY/);
   assert.match(storyStart, /ここではまだ注文・決済されません/);
-  assert.match(storyStart, /\/auth\?mode=signup&next=\/story&source=start/);
+  assert.match(storyStart, /new URLSearchParams\(\{ mode: "signup", next: storyPath, source: "start" \}\)/);
+  assert.match(storyStart, /storyDestination\(planId, purpose\)/);
   assert.match(storyStart, /入力した内容を保存して、あとから続きを作れるように/);
-  assert.match(storyStart, /GoogleSignIn nextPath="\/story"/);
+  assert.match(storyStart, /GoogleSignIn nextPath=\{storyPath\}/);
   assert.match(storyStart, /メールアドレスで登録する/);
   assert.match(storyStart, /setStep\("signup"\)/);
   assert.match(authPanel, /愛犬のお名前/);
@@ -846,7 +844,7 @@ test("the guided start stores the dog name and the signup and story forms reuse 
   assert.match(authPanel, /authSource === "start" && Boolean\(petName\.trim\(\)\)/);
   assert.match(authPanel, /前の画面で入力したお名前を引き継ぎました/);
   assert.match(authPanel, /pet_name: petName\.trim\(\)/);
-  assert.match(authPanel, /requestedMode\(searchParams\.get\("mode"\)\)/);
+  assert.match(authPanel, /requestedMode\(initialMode \?\? searchParams\.get\("mode"\)\)/);
   assert.match(
     authPanel,
     /mode !== "update-password" && !searchParams\.get\("confirmed"\)/,
@@ -865,7 +863,7 @@ test("the guided start stores the dog name and the signup and story forms reuse 
   assert.match(startStoryLink, /user \? "\/story" : START_STORY_HREF/);
   assert.match(startStoryLink, /if \(!loading\) return/);
   assert.match(storyWizard, /profile\?\.primary_pet_name/);
-  assert.match(storyWizard, /preAuthPetName/);
+  assert.match(storyWizard, /preAuthStart\.petName/);
   for (const eventName of [
     "story_view",
     "story_input_start",
@@ -886,7 +884,9 @@ test("the guided start stores the dog name and the signup and story forms reuse 
     storyWizard,
     /petName: parsed\.petName\?\.trim\(\) \|\| preferredPetName/,
   );
-  assert.match(storyWizard, /\/auth\?mode=signup&next=\/story/);
+  assert.match(storyWizard, /new URLSearchParams\(\{ mode: "signup", next: nextPath \}\)/);
+  assert.match(storyWizard, /storyDestination\(draft\.planId, draft\.intent\)/);
+  assert.match(storyWizard, /favorite_memory: orderSummary\(memorySummary, draft\.intent\)/);
   assert.match(storyWizard, /const FIXED_BGM = "物語に合わせておまかせ"/);
   assert.match(
     storyWizard,
@@ -922,7 +922,7 @@ test("the guided start stores the dog name and the signup and story forms reuse 
     /photoRestoreNotice|wan-memory-had-selected-photos|写真をもう一度選んでください/,
   );
   assert.doesNotMatch(storyWizard, /photoGuideDialogRef|referenceSlots\.map/);
-  assert.match(storyWizard, /未入力\$\{missingFields\.length\}項目を確認する/);
+  assert.match(storyWizard, /未入力\{\}項目を確認する →", missingFields\.length/);
   assert.match(storyWizard, /onClick=\{\(\) => goToStep\(item\.step\)\}/);
   assert.match(storyWizard, /if \(step === 1\) \{/);
   assert.match(migration, /add column if not exists primary_pet_name text/);
@@ -991,10 +991,10 @@ test("includes mobile breathing room, sticky conversion action, and touch story 
   assert.match(css, /\.photo-guide-photo-types/);
   assert.match(page, /MobileStickyCta/);
   assert.doesNotMatch(page, /storybook-quick-facts/);
-  assert.match(mobileCta, /MEMORY_FILM_PRICING\.price/);
+  assert.match(mobileCta, /MEMORY_VIDEO_PRICING\.price/);
   assert.doesNotMatch(mobileCta, /MEMORY_FILM_PRICING\.(?:regularPrice|launchPrice)/);
   assert.doesNotMatch(mobileCta, /通常価格|モニター/);
-  assert.match(mobileCta, /制作相談を始める/);
+  assert.match(mobileCta, /制作室を見る/);
   assert.match(story, /touchstart/);
   assert.match(story, /moveToChapter\(next\)/);
 });
@@ -1189,7 +1189,7 @@ test("blocks launch-critical skips and records consent and customer approval", a
   );
   assert.match(story, /externalAiConsent/);
   assert.match(story, /p_ai_notice_version|ai_notice_version/);
-  assert.match(studio, /customer_approve_review/);
+  assert.match(studio, /fetch\("\/api\/customer\/review-approval"/);
   assert.match(studio, /この映像で確定する/);
   assert.match(studio, /readOnlyPreview/);
   assert.match(admin, /未対応あり/);
@@ -1296,7 +1296,11 @@ test("keeps displayed policy dates and stored consent versions aligned", async (
         "utf8",
       ),
     ]);
-  assert.match(consent, /terms: "2026-08-23-revision-2-1-v1"/);
+  assert.match(consent, /terms: "2026-11-19-video-plan-v1"/);
+  assert.match(terms, /同意版 2026-11-19-video-plan-v1/);
+  const planMigration = await readFile(new URL("supabase/migrations/202611190001_video_only_plan.sql", root), "utf8");
+  assert.match(planMigration, /o\.terms_version = '2026-11-19-video-plan-v1'/);
+  assert.match(planMigration, /o\.plan_id = 'memory-film' and o\.terms_version = '2026-08-23-revision-2-1-v1'/);
   assert.match(consent, /privacy: "2026-07-27"/);
   assert.match(consent, /aiNotice: "2026-08-23-revision-2-1-v1"/);
   assert.match(
@@ -1379,13 +1383,12 @@ test("limits storybook and video revisions to separate two-and-one scene allowan
   assert.match(studio, /stillsChangeMemoryIds/);
   assert.match(studio, /p_memory_ids: revisionMemoryIds/);
   assert.match(studio, /p_memory_ids: stillsChangeMemoryIds/);
-  assert.match(studio, /今回 \{revisionMemoryIds\.length\}場面使用/);
-  assert.match(studio, /今回 \{stillsChangeMemoryIds\.length\}場面使用/);
+  assert.match(studio, /t\("今回 "\)\}\{revisionMemoryIds\.length\}\{t\("場面使用/);
+  assert.match(studio, /t\("今回 "\)\}\{stillsChangeMemoryIds\.length\}\{t\("場面使用/);
   assert.match(admin, /revision\.scene_count \?\? 1/);
   assert.match(types, /memory_ids: string\[\] \| null/);
   assert.match(types, /scene_count: number \| null/);
-  assert.match(pricing, /絵本2場面まで修正/);
-  assert.match(pricing, /完成映像は1場面まで修正/);
+  assert.match(pricing, /絵と文章2場面・映像1場面まで修正/);
   assert.match(terms, /絵本ページと物語文について合計2場面/);
   assert.match(terms, /確認映像については別に合計1場面/);
   assert.match(legal, /絵本ページと物語文の修正2場面/);
@@ -1414,7 +1417,9 @@ test("uses the permanent standard price for new consultations", async () => {
   assert.match(migration, /v_regular_price integer := 12800/);
   assert.match(migration, /v_price := 12800/);
   assert.match(migration, /Resolve existing higher-priced Stripe sessions/);
-  assert.match(legal, /¥12,800（税込）/);
+  const legalHtml = (await (await render("/legal")).text()).replaceAll("<!-- -->", "");
+  assert.match(legalHtml, /動画プラン ¥4,980（税込）/);
+  assert.match(legalHtml, /ホームページ付きプラン ¥12,800（税込）/);
   assert.doesNotMatch(legal, /初期20組|モニター価格|14,800/);
 });
 
@@ -1751,7 +1756,7 @@ test("stores storybook page sentences and burns them into the final video", asyn
   assert.doesNotMatch(assembler, /expanded_clip_numbers/);
   assert.match(assembler, /wrap_ending_lines/);
   assert.match(assembler, /max_width = W - 360/);
-  assert.match(assembler, /物語の文章を重ねています/);
+  assert.match(assembler, /映像下の専用余白に物語の字幕を入れています/);
   assert.match(assembler, /page_curl_filter/);
   assert.match(assembler, /boundary = "W\*P\+/);
   assert.match(assembler, /tpad=start_mode=clone:start_duration=/);
@@ -1919,10 +1924,10 @@ test("emails customers only when an administrator sends a studio message", async
   assert.match(chat, /<textarea[\s\S]*?ref=\{textareaRef\}[\s\S]*?required/);
   assert.match(chat, /disabled=\{sending\}/);
   assert.doesNotMatch(chat, /checked=\{open\}/);
-  assert.match(chat, /className="chat-widget-close"[\s\S]*?onClick=\{\(event\) => \{[\s\S]*?event\.stopPropagation\(\);[\s\S]*?setOpen\(false\);/);
-  assert.match(chat, /\{!open && \([\s\S]*?className="chat-widget-toggle"[\s\S]*?onClick=\{\(\) => setOpen\(true\)\}/);
+  assert.match(chat, /className="chat-widget-close"[\s\S]*?onClick=\{\(event\) => \{[\s\S]*?event\.stopPropagation\(\);[\s\S]*?onOpenChange\(false\);/);
+  assert.match(chat, /\{!open && \([\s\S]*?className="chat-widget-toggle"[\s\S]*?onClick=\{\(\) => onOpenChange\(true\)\}/);
   assert.doesNotMatch(chat, /onPointerDown=/);
-  assert.doesNotMatch(chat, /setOpen\(\(current\) => !current\)/);
+  assert.doesNotMatch(chat, /onOpenChange\(\(current\) => !current\)/);
   assert.doesNotMatch(chat, /createPortal|mountedChatWidgets/);
   assert.doesNotMatch(chat, /useLayoutEffect|MutationObserver|activeInstance/);
   assert.doesNotMatch(studio, /<ChatWidget\s+key=\{order\.id\}/);

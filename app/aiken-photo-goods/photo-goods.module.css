@@ -57,7 +57,7 @@
 
 .article .answer .label {
   margin-bottom: 12px;
-  color: #77533e;
+  color: var(--accent);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: .06em;
@@ -112,7 +112,7 @@
 
 .article .format .use {
   margin: 0 0 5px;
-  color: #77533e;
+  color: var(--accent);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .08em;
@@ -138,7 +138,7 @@
 .check strong {
   display: block;
   margin-bottom: 5px;
-  color: #77533e;
+  color: var(--accent);
   font-size: 13px;
 }
 
@@ -150,7 +150,7 @@
   margin: 24px 0;
   padding: 24px;
   border-left: 3px solid var(--rust);
-  background: #ece5d8;
+  background: var(--wash);
 }
 
 .article .memo ul {

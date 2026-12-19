@@ -5,8 +5,6 @@ import { GoogleTagManager } from "./components/GoogleTagManager";
 import { MicrosoftClarity } from "./components/MicrosoftClarity";
 import { SITE_DESCRIPTION, SITE_NAME } from "./lib/site";
 import { getRequestOrigin } from "./lib/site-server";
-import "@fontsource/shippori-mincho/400.css";
-import "@fontsource/shippori-mincho/500.css";
 import "@fontsource/zen-kaku-gothic-new/400.css";
 import "@fontsource/zen-kaku-gothic-new/500.css";
 import "@fontsource/zen-kaku-gothic-new/700.css";
@@ -70,7 +68,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#303a31",
+  themeColor: "#234f91",
   colorScheme: "light",
 };
 

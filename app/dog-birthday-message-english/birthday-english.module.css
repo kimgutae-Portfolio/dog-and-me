@@ -19,7 +19,7 @@
 }
 
 .article :global(.info-content > section a:not(.button)) {
-  color: #824729;
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -59,7 +59,7 @@
 
 .examples h3 {
   margin: 0 0 12px;
-  color: #824729;
+  color: var(--accent);
   font-size: 14px;
   line-height: 1.6;
 }

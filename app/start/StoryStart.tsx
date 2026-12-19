@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "../components/BrandLogo";
 import { customerPlanName } from "../lib/i18n/locale";
 import { CustomerLanguageLink } from "../components/CustomerLanguageLink";
 import { useCustomerLanguage } from "../lib/i18n/CustomerLanguage";
@@ -12,59 +13,57 @@ import { trackEvent } from "../lib/analytics";
 import { STORY_START_STORAGE_KEY } from "../lib/site";
 import { GoogleSignIn } from "../auth/GoogleSignIn";
 import { MemoryPlanChoice } from "../components/MemoryPlanChoice";
-import { formatYen, getMemoryPlan, isMemoryPlanId, type MemoryPlanId } from "../lib/pricing";
+import { formatYen, getMemoryPlan, type MemoryPlanId } from "../lib/pricing";
+import { intentFromQuery, orderIntent, orderIntents, storyDestination, type OrderIntent as Purpose } from "../lib/order-intent";
 
-type Purpose = "今の毎日を残したい" | "大切な思い出を残したい" | "記念日の贈り物にしたい";
-
-function initialStart(initialPlanId?: MemoryPlanId) {
+function initialStart(initialPlanId?: MemoryPlanId, purposeKey?: string) {
   const empty = {
     petName: "",
     purpose: "今の毎日を残したい" as Purpose,
     planId: initialPlanId ?? "memory-film" as MemoryPlanId,
   };
   if (typeof window === "undefined") return empty;
-  const requestedPlan = new URLSearchParams(window.location.search).get("plan");
-  const planId = initialPlanId ?? (isMemoryPlanId(requestedPlan) ? requestedPlan : undefined);
+  empty.purpose = intentFromQuery(purposeKey) ?? empty.purpose;
   try {
     const stored = sessionStorage.getItem(STORY_START_STORAGE_KEY);
-    if (!stored) return { ...empty, planId: planId ?? empty.planId };
+    if (!stored) return empty;
     const value = JSON.parse(stored) as { petName?: string; purpose?: Purpose; planId?: string };
     return {
       petName: value.petName || "",
-      purpose: value.purpose || "今の毎日を残したい",
-      planId: planId ?? getMemoryPlan(value.planId).planId,
+      purpose: orderIntent(value.purpose) ?? empty.purpose,
+      planId: initialPlanId ?? getMemoryPlan(value.planId).planId,
     };
-  } catch { return { ...empty, planId: planId ?? empty.planId }; }
+  } catch { return empty; }
 }
 
-export function StoryStart({ initialPlanId }: { initialPlanId?: MemoryPlanId }) {
+export function StoryStart({ initialPlanId, purposeKey }: { initialPlanId?: MemoryPlanId; purposeKey?: string }) {
   const { t, locale, path } = useCustomerLanguage(authEnglish);
   const router = useRouter();
   const { user, loading } = useAuth();
   const [petName, setPetName] = useState("");
-  const [purpose, setPurpose] = useState<Purpose>("今の毎日を残したい");
+  const [purpose, setPurpose] = useState<Purpose>(intentFromQuery(purposeKey) ?? "今の毎日を残したい");
   const [planId, setPlanId] = useState<MemoryPlanId>(initialPlanId ?? "memory-film");
   const [step, setStep] = useState<"details" | "signup">("details");
   const plan = getMemoryPlan(planId);
-  const storyPath = path(`/story?plan=${planId}`);
+  const storyPath = path(storyDestination(planId, purpose));
 
   useEffect(() => {
-    const initial = initialStart(initialPlanId);
+    const initial = initialStart(initialPlanId, purposeKey);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore browser-only draft values after hydration.
     setPetName(initial.petName);
     setPurpose(initial.purpose);
     setPlanId(initial.planId);
-  }, [initialPlanId]);
+  }, [initialPlanId, purposeKey]);
 
   useEffect(() => {
     trackEvent("story_start_view", { page_path: "/start" });
   }, []);
 
-  const rememberStart = (selectedPlanId: MemoryPlanId) => {
+  const rememberStart = (selectedPlanId: MemoryPlanId, intent = purpose) => {
     try {
       sessionStorage.setItem(
         STORY_START_STORAGE_KEY,
-        JSON.stringify({ petName: petName.trim(), purpose, planId: selectedPlanId }),
+        JSON.stringify({ petName: petName.trim(), purpose: intent, planId: selectedPlanId }),
       );
     } catch { /* The authentication destination also carries the selected plan. */ }
   };
@@ -98,7 +97,7 @@ export function StoryStart({ initialPlanId }: { initialPlanId?: MemoryPlanId }) 
         <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} />
         <button className="auth-back start-back-button" type="button" onClick={() => setStep("details")}>{t("← 入力内容を確認する")}</button>
         <section className="start-card start-signup-card">
-          <p className="eyebrow">SAVE &amp; CONTINUE</p>
+          <Link className="brand" href={path("/")}><BrandLogo /></Link>
           <p className="start-step">{t("2 / 2　無料登録")}</p>
           <h1>{locale === "en" ? `Start ${cleanPetName}’s storybook` : <>{cleanPetName}ちゃんの<br />制作相談を始めます。</>}</h1>
           <p className="start-lead">{t("選択したプラン：")}{customerPlanName(plan, locale)}　¥{formatYen(plan.price)}{t("（税込）")}</p>
@@ -128,7 +127,7 @@ export function StoryStart({ initialPlanId }: { initialPlanId?: MemoryPlanId }) 
       <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} />
       <Link className="auth-back" href={path("/")}>{t("← トップへ戻る")}</Link>
       <section className="start-card">
-        <p className="eyebrow">FIRST STEP · ABOUT 1 MINUTE</p>
+        <Link className="brand" href={path("/")}><BrandLogo /></Link>
         <p className="start-step">{t("1 / 2　思い出づくりの準備")}</p>
         <h1>{t("うちの子について、")}<br />{t("最初に少しだけ教えてください。")}</h1>
         <p className="start-lead">{t("ここではまだ注文・決済されません。最初から5つの出来事を決める必要はなく、短い一言から始めて途中保存できます。")}</p>
@@ -141,9 +140,9 @@ export function StoryStart({ initialPlanId }: { initialPlanId?: MemoryPlanId }) 
           </label>
           <fieldset>
             <legend>{t("どんな気持ちで残したいですか？")}</legend>
-            {(["今の毎日を残したい", "大切な思い出を残したい", "記念日の贈り物にしたい"] as Purpose[]).map((option) => (
+            {orderIntents.map((option) => (
               <label key={option} className={purpose === option ? "selected" : ""}>
-                <input type="radio" name="purpose" value={option} checked={purpose === option} onChange={() => setPurpose(option)} />
+                <input type="radio" name="purpose" value={option} checked={purpose === option} onChange={() => { setPurpose(option); rememberStart(planId, option); }} />
                 <span>{t(option)}</span>
               </label>
             ))}

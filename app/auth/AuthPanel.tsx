@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "../components/BrandLogo";
 import { CustomerLanguageLink } from "../components/CustomerLanguageLink";
 import { useCustomerLanguage } from "../lib/i18n/CustomerLanguage";
 import { authEnglish } from "../lib/i18n/auth";
@@ -324,12 +325,7 @@ export function AuthPanel({ initialMode }: { initialMode?: string } = {}) {
     return (
       <main className="auth-page">
         <section className="auth-card">
-          <Link className="brand" href={path("/")}>
-            <span className="brand-mark">WM</span>
-            <span className="brand-type">
-              WAN MEMORY<small>MOVING STORYBOOKS FOR YOUR DOG</small>
-            </span>
-          </Link>
+          <Link className="brand" href={path("/")}><BrandLogo /></Link>
           <p className="eyebrow">TWO-FACTOR AUTHENTICATION</p>
           <h1>{t("認証コードを入力してください。")}</h1>
           <p className="auth-lead">{t("認証アプリに表示されている 6 桁のコードを入力してください。")}</p>
@@ -422,12 +418,7 @@ export function AuthPanel({ initialMode }: { initialMode?: string } = {}) {
       <CustomerLanguageLink to={locale === "en" ? "ja" : "en"} />
       <Link className="auth-back" href={path("/")}>{t("← トップへ戻る")}</Link>
       <section className="auth-card">
-        <Link className="brand" href={path("/")}>
-          <span className="brand-mark">WM</span>
-          <span className="brand-type">
-            WAN MEMORY<small>MOVING STORYBOOKS FOR YOUR DOG</small>
-          </span>
-        </Link>
+        <Link className="brand" href={path("/")}><BrandLogo /></Link>
         <p className="eyebrow">YOUR PRIVATE STUDIO</p>
         <h1>
           {mode === "signup"

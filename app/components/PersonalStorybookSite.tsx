@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
+import { BrandLogo, BrandDog } from "./BrandLogo";
 import Link from "next/link";
 import {
   ChangeEvent,
@@ -120,12 +121,7 @@ export function PersonalStorybookSite({
   return (
     <main className="moka-demo personal-storybook-site">
       <header className="moka-nav">
-        <Link className="brand" href="/">
-          <span className="brand-mark" aria-hidden="true">WM</span>
-          <span className="brand-type">
-            WAN MEMORY<small>MOVING STORYBOOK</small>
-          </span>
-        </Link>
+        <Link className="brand" href="/"><BrandLogo /></Link>
         <span>PERSONAL STORYBOOK SITE</span>
         <Link href={backHref}>{backLabel}</Link>
       </header>
@@ -306,7 +302,7 @@ export function PersonalStorybookSite({
 
       <footer className="moka-footer">
         <div>
-          <span className="brand-mark" aria-hidden="true">WM</span>
+          <BrandDog />
           <p>THIS STORY WAS DRAWN FOR {petName.toUpperCase()}<br /><small>© WAN MEMORY</small></p>
         </div>
         <span className="personal-storybook-year">

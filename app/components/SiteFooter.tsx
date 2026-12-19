@@ -1,3 +1,4 @@
+import { BrandLogo } from "./BrandLogo";
 import Link from "next/link";
 import {
   APPLICATIONS_OPEN,
@@ -11,14 +12,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="shell footer-grid">
         <div>
-          <Link className="brand footer-brand" href="/">
-            <span className="brand-mark" aria-hidden="true">
-              WM
-            </span>
-            <span className="brand-type">
-              WAN MEMORY<small>STORYBOOK &amp; WEBSITE FOR YOUR DOG</small>
-            </span>
-          </Link>
+          <Link className="brand footer-brand" href="/"><BrandLogo /></Link>
           <p>愛犬との時間を、動く絵本と育つホームページに。</p>
         </div>
         <div className="footer-links">

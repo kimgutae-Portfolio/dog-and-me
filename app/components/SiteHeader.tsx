@@ -1,34 +1,31 @@
+"use client";
+
+import { BrandLogo } from "./BrandLogo";
 import Link from "next/link";
 import { AuthNavLink } from "./AuthNavLink";
 import { APPLICATIONS_OPEN, PRELAUNCH_CTA } from "../lib/site";
 import { CustomerLanguageLink } from "./CustomerLanguageLink";
-import { StartStoryLink } from "./StartStoryLink";
+import { HomeStudioLink } from "./HomeStudioLink";
 
 export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="shell header-inner">
-        <Link className="brand" href="/" aria-label="WAN MEMORY トップへ">
-          <span className="brand-mark" aria-hidden="true">
-            WM
-          </span>
-          <span className="brand-type">
-            WAN MEMORY<small>STORYBOOK &amp; WEBSITE FOR YOUR DOG</small>
-          </span>
-        </Link>
+        <Link className="brand" href="/" aria-label="WAN MEMORY トップへ"><BrandLogo /></Link>
         <nav className="desktop-nav" aria-label="メインナビゲーション">
-          <Link href="/#works">作品動画</Link>
-          <Link href="/film/moka-demo">完成サイト</Link>
-          <Link href="/#flow">制作の流れ</Link>
-          <Link href="/#plans">プラン</Link>
-          <Link href="/#faq">よくある質問</Link>
+          <a href="#works">作品を見る</a>
+          <a href="#gifts">ギフト</a>
+          <Link href="/film/moka-demo">完成サイト例</Link>
+          <a href="#flow">制作の流れ</a>
+          <a href="#plans">料金プラン</a>
+          <a href="#faq">よくある質問</a>
           <AuthNavLink />
         </nav>
         <CustomerLanguageLink to="en" />
         {APPLICATIONS_OPEN ? (
-          <StartStoryLink className="header-cta" ctaLocation="header_desktop">
-            物語をつくる <span aria-hidden="true">↗</span>
-          </StartStoryLink>
+          <HomeStudioLink className="header-cta" location="header">
+            制作室を見る
+          </HomeStudioLink>
         ) : (
           <span
             className="header-cta header-prelaunch"
@@ -42,15 +39,20 @@ export function SiteHeader() {
             <span />
             <span />
           </summary>
-          <nav aria-label="モバイルナビゲーション">
-            <Link href="/#works">作品動画</Link>
-            <Link href="/film/moka-demo">完成サイト</Link>
-            <Link href="/#flow">制作の流れ</Link>
-            <Link href="/#plans">プラン</Link>
-            <Link href="/#faq">よくある質問</Link>
+          <nav aria-label="モバイルナビゲーション" onClick={event => {
+            if (event.target instanceof Element && event.target.closest("a")) {
+              event.currentTarget.closest("details")?.removeAttribute("open");
+            }
+          }}>
+            <a href="#works">作品を見る</a>
+            <a href="#gifts">ギフト</a>
+            <Link href="/film/moka-demo">完成サイト例</Link>
+            <a href="#flow">制作の流れ</a>
+            <a href="#plans">料金プラン</a>
+            <a href="#faq">よくある質問</a>
             <AuthNavLink />
             {APPLICATIONS_OPEN ? (
-              <StartStoryLink ctaLocation="header_mobile">物語をつくる</StartStoryLink>
+              <HomeStudioLink location="mobile_menu">はじめての方へ・制作室を見る</HomeStudioLink>
             ) : (
               <span className="mobile-prelaunch-link">
                 お申し込み受付は準備中

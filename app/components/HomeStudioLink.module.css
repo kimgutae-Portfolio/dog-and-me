@@ -1,0 +1,36 @@
+.trail, .stamp {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 56px;
+  height: 30px;
+  pointer-events: none;
+}
+.trail svg, .stamp svg {
+  position: absolute;
+  width: 36%;
+  right: 0;
+  top: 8%;
+  rotate: 34deg;
+}
+.trail svg:first-child { width: 26%; right: 74%; top: 50%; rotate: 44deg; opacity: .56; }
+.trail svg:nth-child(2) { width: 31%; right: 43%; top: 0; rotate: 20deg; opacity: .79; animation-delay: 140ms; }
+.trail svg:last-child { top: 29%; animation-delay: 280ms; color: #ffe0a2; }
+.stamp { width: 19px; height: 19px; }
+.stamp svg { width: 100%; top: 0; rotate: 18deg; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .trail svg { animation: stepIn .38s ease-out backwards; }
+  a:is(:hover, :focus-visible) :is(.trail, .stamp) svg { animation-name: stepAgain; animation-duration: .42s; animation-fill-mode: backwards; }
+  @keyframes stepIn {
+    from { opacity: 0; scale: .45; translate: -3px 4px; }
+    65% { scale: 1.14; }
+  }
+  @keyframes stepAgain {
+    0% { opacity: .3; scale: .6; }
+    55% { scale: 1.22; translate: 0 -3px; }
+  }
+}
+@media (max-width: 1170px) { .trail { width: 48px; height: 26px; } }
+@media (max-width: 900px) { .trail { width: 41px; height: 23px; } }
+@media (max-width: 350px) { .trail { width: 35px; height: 20px; } }

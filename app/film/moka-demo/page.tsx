@@ -1,3 +1,4 @@
+import { BrandLogo, BrandDog } from "../../components/BrandLogo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StartStoryLink } from "../../components/StartStoryLink";
@@ -46,12 +47,7 @@ export default function MokaDemoPage() {
   return (
     <main className="moka-demo">
       <header className="moka-nav">
-        <Link className="brand" href="/">
-          <span className="brand-mark" aria-hidden="true">WM</span>
-          <span className="brand-type">
-            WAN MEMORY<small>MOVING STORYBOOK</small>
-          </span>
-        </Link>
+        <Link className="brand" href="/"><BrandLogo /></Link>
         <span>COMPLETE STORYBOOK SAMPLE</span>
         <Link href="/">サービスサイトへ戻る ↗</Link>
       </header>
@@ -177,7 +173,7 @@ export default function MokaDemoPage() {
 
       <footer className="moka-footer">
         <div>
-          <span className="brand-mark" aria-hidden="true">WM</span>
+          <BrandDog />
           <p>THIS STORY WAS DRAWN FOR MOKA<br /><small>© WAN MEMORY</small></p>
         </div>
         <div className="moka-footer-consultation">

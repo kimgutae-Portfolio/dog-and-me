@@ -43,9 +43,14 @@ test("home shows three steps and preserves the seven-step detail as an optional 
 
 test("consultation CTAs explain registration instead of promising an instant preview", async () => {
   const home = await render("/");
-  assert.match(home, /うちの子の制作相談を始める/);
-  assert.match(home, /制作相談を始める/);
-  assert.match(home, /お名前 → 無料登録 → 写真と思い出を入力/);
+  assert.match(home, /制作室を見る/);
+  assert.match(home, /登録せずに見られます。物語案の確認まで無料です。/);
+  for (const entry of ["hero", "gift", "footer"]) {
+    assert.ok(home.includes(`href="/studio?from=home&amp;entry=${entry}"`));
+  }
+  for (const plan of ["video-only", "memory-film"]) {
+    assert.ok(home.includes(`href="/start?plan=${plan}"`));
+  }
   assert.doesNotMatch(home, /うちの子で試してみる|このプランで相談する|物語とホームページをつくる/);
   const start = await render("/start");
   assert.match(start, /お名前 → 無料登録 → 写真と思い出を入力/);

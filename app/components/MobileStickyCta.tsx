@@ -3,28 +3,26 @@
 import { useEffect, useState } from "react";
 import { formatYen, MEMORY_VIDEO_PRICING } from "../lib/pricing";
 import { APPLICATIONS_OPEN, PRELAUNCH_CTA } from "../lib/site";
-import { StartStoryLink } from "./StartStoryLink";
+import { HomeStudioLink } from "./HomeStudioLink";
 
 export function MobileStickyCta() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const finalSection = document.querySelector(".final-cta");
-    const heroActions = document.querySelector(".storybook-hero-actions");
+    const giftButton = document.querySelector("[data-gift-actions] a");
+    const heroButton = document.querySelector("[data-home-actions] a");
     const update = () => {
-      // Keep one start action on screen from the first view: on phones the hero
-      // buttons sit below the fold, so hide this bar only while they are visible.
-      let heroActionsVisible = false;
-      if (heroActions) {
-        const rect = heroActions.getBoundingClientRect();
-        heroActionsVisible = rect.top < window.innerHeight && rect.bottom > 0;
-      } else {
-        heroActionsVisible = window.scrollY <= window.innerHeight * 0.72;
-      }
+      const heroRect = heroButton?.getBoundingClientRect();
+      const heroButtonVisible = heroRect
+        ? heroRect.top >= 0 && heroRect.bottom <= window.innerHeight
+        : window.scrollY <= window.innerHeight * 0.72;
       const finalSectionVisible = finalSection
         ? finalSection.getBoundingClientRect().top < window.innerHeight * 0.9
         : false;
-      setVisible(!heroActionsVisible && !finalSectionVisible);
+      const giftRect = giftButton?.getBoundingClientRect();
+      const giftVisible = giftRect && giftRect.top < window.innerHeight && giftRect.bottom > 0;
+      setVisible(!heroButtonVisible && !giftVisible && !finalSectionVisible);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -38,12 +36,13 @@ export function MobileStickyCta() {
   return (
     <aside
       className={visible ? "mobile-sticky-cta visible" : "mobile-sticky-cta"}
-      aria-label="お申し込み"
+      aria-label="制作室へのご案内"
+      inert={!visible}
     >
       <div>
         <p>
           {APPLICATIONS_OPEN
-            ? "お名前 → 登録 → 写真と思い出を入力"
+            ? "物語案の確認まで無料"
             : "COMING SOON"}
         </p>
         <strong>
@@ -57,11 +56,11 @@ export function MobileStickyCta() {
           )}
         </strong>
       </div>
-      {/* The price stays explicit; the action starts a consultation, not a paid
-          order or an instantly generated sample. The next steps are shown above. */}
-      <StartStoryLink className="button button-cream" ctaLocation="mobile_sticky" planId="video-only">
-        制作相談を始める <span aria-hidden="true">→</span>
-      </StartStoryLink>
+      {APPLICATIONS_OPEN && (
+        <HomeStudioLink className="button button-cream" location="mobile_bar">
+          制作室を見る
+        </HomeStudioLink>
+      )}
     </aside>
   );
 }

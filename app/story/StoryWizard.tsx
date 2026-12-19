@@ -1,9 +1,11 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- Local object URLs need native image previews before upload. */
 
+import { BrandLogo, BrandDog } from "../components/BrandLogo";
 import { customerPlanName } from "../lib/i18n/locale";
 import { CustomerLanguageLink } from "../components/CustomerLanguageLink";
 import { useCustomerLanguage } from "../lib/i18n/CustomerLanguage";
+import { intentFromQuery, intentKey, orderIntent, orderIntents, orderSummary, storyDestination, type OrderIntent } from "../lib/order-intent";
 import { storyEnglish } from "../lib/i18n/story";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -54,6 +56,7 @@ type MemoryDraft = {
 type Draft = {
   planId: MemoryPlanId;
   purpose: FilmPurpose;
+  intent?: OrderIntent;
   petName: string;
   nameKana: string;
   breed: string;
@@ -123,6 +126,7 @@ function normalizeDraft(
   preferredPetName: string,
   validPhotoKeys?: Set<string>,
   requestedPlanId?: MemoryPlanId,
+  requestedIntent?: OrderIntent,
 ): Draft {
   const parsed =
     value && typeof value === "object"
@@ -204,6 +208,7 @@ function normalizeDraft(
     ...parsed,
     planId: requestedPlanId ?? getMemoryPlan(parsed.planId).planId,
     petName: parsed.petName?.trim() || preferredPetName,
+    intent: requestedIntent ?? orderIntent(parsed.intent),
     memories,
     purpose: FIXED_FILM_PURPOSE,
     termsConsent:
@@ -231,7 +236,7 @@ const personalities = [
 const PHOTO_INPUT_ACCEPT =
   "image/jpeg,image/png,image/webp,image/heic,image/heif";
 
-export function StoryWizard() {
+export function StoryWizard({ plan, purpose }: { plan?: string; purpose?: string }) {
   const { t, locale, path } = useCustomerLanguage(storyEnglish);
   const router = useRouter();
   const { user, profile, loading: authLoading } = useAuth();
@@ -253,18 +258,16 @@ export function StoryWizard() {
   const [pendingPhotoInputId, setPendingPhotoInputId] = useState("");
   const [photoGuideReviewOpen, setPhotoGuideReviewOpen] = useState(false);
   const [preAuthStart] = useState(() => {
-    if (typeof window === "undefined") return { petName: "", planId: undefined as MemoryPlanId | undefined };
+    if (typeof window === "undefined") return { petName: "", planId: undefined, intent: undefined };
     try {
       const stored = sessionStorage.getItem(STORY_START_STORAGE_KEY);
-      const value = stored ? JSON.parse(stored) as { petName?: string; planId?: string } : {};
-      return { petName: value.petName?.trim() || "", planId: isMemoryPlanId(value.planId) ? value.planId : undefined };
-    } catch { return { petName: "", planId: undefined }; }
+      const value = stored ? JSON.parse(stored) as { petName?: string; planId?: string; purpose?: string } : {};
+      return { petName: value.petName?.trim() || "", intent: orderIntent(value.purpose), planId: isMemoryPlanId(value.planId) ? value.planId : undefined };
+    } catch { return { petName: "", planId: undefined, intent: undefined }; }
   });
-  const [requestedPlanId] = useState(() => {
-    if (typeof window === "undefined") return undefined;
-    const value = new URLSearchParams(window.location.search).get("plan");
-    return isMemoryPlanId(value) ? value : undefined;
-  });
+  // Client-side navigation can mount this form before the address bar changes.
+  const requestedIntent = intentFromQuery(purpose);
+  const requestedPlanId = isMemoryPlanId(plan) ? plan : undefined;
   const selectedPlan = getMemoryPlan(draft.planId);
   const photoFilesRef = useRef<PhotoDraft[]>([]);
   const errorSummaryRef = useRef<HTMLDivElement>(null);
@@ -295,10 +298,10 @@ export function StoryWizard() {
   useEffect(() => {
     if (!authLoading && !user) {
       const nextPlanId = hydrated ? draft.planId : requestedPlanId;
-      const nextPath = path(nextPlanId ? `/story?plan=${nextPlanId}` : "/story");
+      const nextPath = path(storyDestination(nextPlanId, hydrated ? draft.intent : requestedIntent));
       router.replace(path(`/auth?${new URLSearchParams({ mode: "signup", next: nextPath })}`));
     }
-  }, [authLoading, draft.planId, hydrated, path, requestedPlanId, router, user]);
+  }, [authLoading, draft.intent, draft.planId, hydrated, path, requestedIntent, requestedPlanId, router, user]);
 
   useEffect(() => {
     currentStepRef.current = step;
@@ -327,6 +330,7 @@ export function StoryWizard() {
   }, [hydrated, user]);
 
   const preferredPetName = (
+    (requestedIntent && preAuthStart.petName) ||
     profile?.primary_pet_name ||
     user?.user_metadata?.pet_name ||
     preAuthStart.petName ||
@@ -363,8 +367,13 @@ export function StoryWizard() {
         .maybeSingle();
       if (cancelled) return;
 
+      const initialDraft = () => normalizeDraft(
+        localDraft, preferredPetName, undefined,
+        requestedPlanId ?? (!localDraft ? preAuthStart.planId ?? (locale === "en" ? "video-only" : undefined) : undefined),
+        requestedIntent ?? (!localDraft ? preAuthStart.intent : undefined),
+      );
       if (draftError) {
-        setDraft(normalizeDraft(localDraft, preferredPetName, undefined, requestedPlanId ?? (!localDraft ? preAuthStart.planId ?? (locale === "en" ? "video-only" : undefined) : undefined)));
+        setDraft(initialDraft());
         setStep(Math.max(0, Math.min(localStep, steps.length - 1)));
         setSaveStatus("error");
         setHydrated(true);
@@ -373,7 +382,7 @@ export function StoryWizard() {
 
       const record = serverDraft as StoryDraftRecord | null;
       if (!record) {
-        const initial = normalizeDraft(localDraft, preferredPetName, undefined, requestedPlanId ?? (!localDraft ? preAuthStart.planId ?? (locale === "en" ? "video-only" : undefined) : undefined));
+        const initial = initialDraft();
         const { data: createdId, error: createError } = await supabase.rpc(
           "save_story_draft",
           {
@@ -441,6 +450,7 @@ export function StoryWizard() {
         preferredPetName,
         validPhotoKeys,
         requestedPlanId,
+        requestedIntent,
       );
       setDraftId(record.id);
       setPendingOrderId(record.pending_order_id ?? "");
@@ -459,7 +469,7 @@ export function StoryWizard() {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, hydrated, locale, preAuthStart.planId, preferredPetName, requestedPlanId, user]);
+  }, [authLoading, hydrated, locale, preAuthStart.intent, preAuthStart.planId, preferredPetName, requestedIntent, requestedPlanId, user]);
 
   useEffect(() => {
     if (!hydrated || !user) return;
@@ -884,7 +894,7 @@ export function StoryWizard() {
       return;
     }
     if (!user) {
-      const nextPath = path(`/story?plan=${draft.planId}`);
+      const nextPath = path(storyDestination(draft.planId, draft.intent));
       router.push(path(`/auth?${new URLSearchParams({ mode: "signup", next: nextPath })}`));
       return;
     }
@@ -917,7 +927,7 @@ export function StoryWizard() {
         purpose: FIXED_FILM_PURPOSE,
         personality: draft.personality,
         first_meeting: "",
-        favorite_memory: memorySummary,
+        favorite_memory: orderSummary(memorySummary, draft.intent),
         message_to_pet: draft.message,
         avoid_notes: null,
         style: FIXED_FILM_STYLE,
@@ -1104,14 +1114,7 @@ export function StoryWizard() {
   return (
     <main className="wizard-page">
       <header className="wizard-header">
-        <Link className="brand" href={path("/")} aria-label={t("WAN MEMORY トップへ")}>
-          <span className="brand-mark" aria-hidden="true">
-            WM
-          </span>
-          <span className="brand-type">
-            WAN MEMORY<small>MOVING STORYBOOKS FOR YOUR DOG</small>
-          </span>
-        </Link>
+        <Link className="brand" href={path("/")} aria-label={t("WAN MEMORY トップへ")}><BrandLogo /></Link>
         <div className={`save-status ${saveStatus}`} aria-live="polite">
           <span
             className={saveStatus === "saved" ? "save-dot active" : "save-dot"}
@@ -1188,6 +1191,21 @@ export function StoryWizard() {
                 disabled={submitting}
               />
               <div className="form-grid">
+                <label>
+                  <span>{t("映像の目的")}</span>
+                  <select value={draft.intent ?? ""} onChange={(event) => {
+                    const intent = orderIntent(event.target.value);
+                    update("intent", intent);
+                    const url = new URL(window.location.href);
+                    const key = intentKey(intent);
+                    if (key) url.searchParams.set("purpose", key);
+                    else url.searchParams.delete("purpose");
+                    window.history.replaceState(window.history.state, "", url);
+                  }}>
+                    <option value="">{t(FIXED_FILM_PURPOSE_LABEL)}</option>
+                    {orderIntents.map((option) => <option key={option} value={option}>{t(option)}</option>)}
+                  </select>
+                </label>
                 <label>
                   <span>{t("お名前 ")}<em>{t("必須")}</em>
                   </span>
@@ -1611,13 +1629,11 @@ export function StoryWizard() {
               <p className="step-lead">{t("まずは相談受付としてお預かりします。決済は内容と納期をご確認いただいた後です。")}</p>
               <div className="review-card">
                 <div className="review-title">
-                  <span className="brand-mark" aria-hidden="true">
-                    WM
-                  </span>
+                  <BrandDog />
                   <div>
                     <strong>{draft.petName || t("愛犬")}{t("ちゃんの動く絵本")}</strong>
                     <small>
-                      {t(FIXED_FILM_PURPOSE_LABEL)}・{FIXED_FILM_STYLE}
+                      {t(FIXED_FILM_PURPOSE_LABEL)}・{t(FIXED_FILM_STYLE)}
                     </small>
                   </div>
                 </div>
@@ -1644,7 +1660,7 @@ export function StoryWizard() {
                     </div>
                     <div>
                       <dt>{t("映像の目的")}</dt>
-                      <dd>{t(FIXED_FILM_PURPOSE_LABEL)}</dd>
+                      <dd>{t(draft.intent ?? FIXED_FILM_PURPOSE_LABEL)}</dd>
                     </div>
                   </dl>
                 </section>

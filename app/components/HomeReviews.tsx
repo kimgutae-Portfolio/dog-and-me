@@ -68,7 +68,6 @@ function ReviewCard({ review }: { review: (typeof reviews)[number] }) {
           target="_blank" rel="noopener noreferrer"
           aria-label={`${review.name}のホームページを見る（新しいタブで開きます）`}>
           <span>{review.name}のホームページを見る</span>
-          <span aria-hidden="true">↗</span>
         </a>
       )}
     </figure>
@@ -81,7 +80,7 @@ export function HomeReviews() {
       <div className="shell">
         <div className={styles["home-reviews-heading"]}>
           <h2 id="reviews-title">ご家族の声</h2>
-          <span className={styles["home-reviews-swipe"]}>横にスワイプ <span aria-hidden="true">↔</span></span>
+          <span className={styles["home-reviews-swipe"]}>横にスワイプ</span>
         </div>
         <div className={styles["home-reviews-grid"]} tabIndex={0} role="group" aria-label={`ご家族のレビュー${reviews.length}件。横にスクロールしてご覧ください。`}>
           {reviews.map((review) => <ReviewCard key={review.id} review={review} />)}

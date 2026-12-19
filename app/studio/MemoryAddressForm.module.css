@@ -1,4 +1,4 @@
-.form { color: var(--ink); display: grid; gap: 12px; padding: 20px; background: #fffdf7; border: 1px solid var(--line); border-radius: 12px; }
+.form { color: var(--ink); display: grid; gap: 12px; padding: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
 .form label { font-weight: 600; font-size: 1rem; }
 .input { display: flex; align-items: center; border: 1px solid #a5a59a; border-radius: 6px; overflow: hidden; }
 .input span { padding-left: 12px; color: #66675d; font-size: 1rem; }

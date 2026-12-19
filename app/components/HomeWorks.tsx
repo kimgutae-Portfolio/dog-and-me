@@ -9,7 +9,8 @@ function PlayIcon() {
   return <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M6.3 3.8v12.4L16 10Z" fill="currentColor" /></svg>;
 }
 
-export function HomeWorks() {
+export function HomeWorks({ english = false }: { english?: boolean }) {
+  const title = (work: VideoWork) => english ? work.englishTitle ?? work.title : work.title;
   const [activeWork, setActiveWork] = useState<VideoWork | null>(null);
   const [failedId, setFailedId] = useState<string | null>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
@@ -74,21 +75,21 @@ export function HomeWorks() {
       <div className={styles.inner}>
         <div className={styles.heading}>
           <div>
-            <h2 id="home-works-title">動く絵本の制作例</h2>
-            <p id="home-works-hint">横にスワイプしてご覧ください <span aria-hidden="true">→</span></p>
+            <h2 id="home-works-title">{english ? "Watercolor films" : "水彩アニメの制作例"}</h2>
+            <p id="home-works-hint">{english ? "Swipe to see more films." : "横にスワイプして、ほかの作品もご覧ください。"}</p>
           </div>
-          <div className={styles.arrows} role="group" aria-label="制作例の表示を切り替える">
-            <button type="button" aria-label="前の制作例を見る" aria-controls="home-works-track" disabled={edges.start} onClick={() => moveTrack(-1)}>←</button>
-            <button type="button" aria-label="次の制作例を見る" aria-controls="home-works-track" disabled={edges.end} onClick={() => moveTrack(1)}>→</button>
+          <div className={styles.controls} role="group" aria-label={english ? "Browse films" : "制作例の表示を切り替える"}>
+            <button type="button" aria-label={english ? "Previous film" : "前の制作例を見る"} aria-controls="home-works-track" disabled={edges.start} onClick={() => moveTrack(-1)}>{english ? "Previous" : "前の作品"}</button>
+            <button type="button" aria-label={english ? "Next film" : "次の制作例を見る"} aria-controls="home-works-track" disabled={edges.end} onClick={() => moveTrack(1)}>{english ? "Next" : "次の作品"}</button>
           </div>
         </div>
-        <ul className={styles.track} ref={trackRef} id="home-works-track" aria-label={`動く絵本の映像${videoWorks.length}作品`} aria-describedby="home-works-hint" tabIndex={0}>
+        <ul className={styles.track} ref={trackRef} id="home-works-track" aria-label={english ? "Films with Japanese captions" : `動く絵本の映像${videoWorks.length}作品`} aria-describedby="home-works-hint" tabIndex={0}>
           {videoWorks.map((work) => (
             <li className={styles.item} key={work.id}>
               <button
                 className={styles.posterButton}
                 type="button"
-                aria-label={`${work.title}の動画を見る`}
+                aria-label={english ? `Watch ${title(work)}` : `${work.title}の動画を見る`}
                 aria-haspopup="dialog"
                 onClick={(event) => {
                   document.querySelectorAll("video").forEach((video) => video.pause());
@@ -105,11 +106,12 @@ export function HomeWorks() {
                   sizes="(max-width: 640px) 88vw, (max-width: 900px) 48vw, 380px"
                   loading="lazy"
                 />
-                <span className={styles.posterFooter}>
-                  <span className={styles.playBadge}><PlayIcon />動画を見る</span>
-                  {typeof work.durationSeconds === "number" && <span className={styles.duration}>{formatWorkDuration(work.durationSeconds)}</span>}
-                </span>
+                <span className={styles.playBadge}><PlayIcon /></span>
               </button>
+              <div className={styles.posterFooter}>
+                  <h3>{title(work)}</h3>
+                  {typeof work.durationSeconds === "number" && <span className={styles.duration}>{formatWorkDuration(work.durationSeconds)}</span>}
+              </div>
             </li>
           ))}
         </ul>
@@ -127,8 +129,8 @@ export function HomeWorks() {
         {activeWork && (
           <div>
             <div className={styles.dialogHeading}>
-              <h2 id="work-player-title">{activeWork.title}</h2>
-              <button className={styles.closeButton} type="button" ref={closeRef} onClick={closePlayer} aria-label="動画を閉じる"><span aria-hidden="true">×</span></button>
+              <h2 id="work-player-title">{title(activeWork)}</h2>
+              <button className={styles.closeButton} type="button" ref={closeRef} onClick={closePlayer} aria-label={english ? "Close film" : "動画を閉じる"}><span aria-hidden="true">×</span></button>
             </div>
             <div className={styles.playerViewport}>
               <video
@@ -148,15 +150,15 @@ export function HomeWorks() {
                     if (video !== event.currentTarget) video.pause();
                   });
                 }}
-                aria-label={`${activeWork.title}の完成映像`}
+                aria-label={english ? title(activeWork) : `${activeWork.title}の完成映像`}
               >
                 <source src={activeWork.videoSrc} type="video/mp4" onError={() => setFailedId(activeWork.id)} />
-                お使いのブラウザーでは動画を再生できません。
+                {english ? "Your browser cannot play this video." : "お使いのブラウザーでは動画を再生できません。"}
               </video>
             </div>
             {failedId === activeWork.id && <p className={styles.errorMessage} role="alert">
-              動画を読み込めませんでした。
-              {activeWork.instagramUrl && <a href={activeWork.instagramUrl} target="_blank" rel="noopener noreferrer">Instagramで見る ↗</a>}
+              {english ? "Unable to load the video." : "動画を読み込めませんでした。"}
+              {activeWork.instagramUrl && <a href={activeWork.instagramUrl} target="_blank" rel="noopener noreferrer">{english ? "Watch on Instagram" : "Instagramで見る ↗"}</a>}
             </p>}
           </div>
         )}

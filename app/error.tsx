@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "./components/BrandLogo";
 import Link from "next/link";
 
 export default function Error({
@@ -11,12 +12,7 @@ export default function Error({
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <Link className="brand" href="/">
-          <span className="brand-mark">WM</span>
-          <span className="brand-type">
-            WAN MEMORY<small>MOVING STORYBOOKS FOR YOUR DOG</small>
-          </span>
-        </Link>
+        <Link className="brand" href="/"><BrandLogo /></Link>
         <p className="eyebrow">問題が発生しました</p>
         <h1>読み込みに失敗しました</h1>
         <p className="auth-lead">

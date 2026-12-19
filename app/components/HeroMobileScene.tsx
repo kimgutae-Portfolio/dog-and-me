@@ -50,12 +50,9 @@ export function HeroMobileScene() {
     const update = () => setReduced(motion.matches);
     const frame = requestAnimationFrame(() => { update(); updateMobile(); }); motion.addEventListener("change", update);
     mobileQuery.addEventListener("change", updateMobile);
-    const observer = new IntersectionObserver(([entry]) => {
-      setInView(entry.isIntersecting);
-      document.documentElement.toggleAttribute("data-hero-service-in-view", entry.isIntersecting);
-    }, { threshold: .5 });
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: .5 });
     if (root.current) observer.observe(root.current);
-    return () => { cancelAnimationFrame(frame); motion.removeEventListener("change", update); mobileQuery.removeEventListener("change", updateMobile); observer.disconnect(); document.documentElement.removeAttribute("data-hero-service-in-view"); };
+    return () => { cancelAnimationFrame(frame); motion.removeEventListener("change", update); mobileQuery.removeEventListener("change", updateMobile); observer.disconnect(); };
   }, []);
   useEffect(() => {
     if (!mobile || reduced) return;
