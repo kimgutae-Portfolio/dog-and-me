@@ -2,6 +2,7 @@ export const GOOGLE_ANALYTICS_ID = "G-31J209RFN1";
 
 // Only these public application paths may be sent to marketing analytics.
 export function isAnalyticsPath(pathname: string) {
+  if (pathname === "/quiz" || pathname === "/en/quiz") return true;
   if (pathname === "/admin" || pathname.startsWith("/admin/") ||
       pathname === "/memory" || pathname.startsWith("/memory/") ||
       (pathname.startsWith("/film/") && pathname !== "/film/moka-demo")) return false;

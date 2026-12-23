@@ -1,3 +1,4 @@
+import { QuizInvite } from "./quiz/QuizInvite";
 import styles from "./Home.module.css";
 import { GiftIdeas } from "./components/GiftIdeas";
 import { PhotoAlbum } from "./components/PhotoAlbum";
@@ -205,6 +206,7 @@ export default async function Home() {
 
       <HomeWorks />
       <GiftIdeas />
+      <QuizInvite locale="ja" />
 
       <section className={styles.comparison} id="story-preview" aria-labelledby="comparison-title">
         <div className={styles.spread}>

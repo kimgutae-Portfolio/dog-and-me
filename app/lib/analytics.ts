@@ -8,7 +8,7 @@ const directlyForwarded = new Set([
   "sign_up", "signup_confirmation_sent", "proposal_view", "proposal_select",
   "begin_checkout", "checkout_error", "checkout_cancel", "purchase",
   "guide_work_click", "guide_video_play",
-  "home_studio_view",
+  "home_studio_view", "quiz_start", "quiz_complete", "quiz_card_save", "quiz_share",
 ]);
 const memoryDedupe = new Set<string>();
 

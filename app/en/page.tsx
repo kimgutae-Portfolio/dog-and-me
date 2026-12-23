@@ -1,3 +1,4 @@
+import { QuizInvite } from "../quiz/QuizInvite";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CustomerLanguageLink } from "../components/CustomerLanguageLink";
@@ -52,6 +53,7 @@ export default function EnglishHome() {
       </section>
       <HomeWorks english />
       <GiftIdeas locale="en" />
+      <QuizInvite locale="en" />
       <section className={styles.section} id="flow" aria-labelledby="how">
         <h2 id="how">How it works</h2>
         <ol>

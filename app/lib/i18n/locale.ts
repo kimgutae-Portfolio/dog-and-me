@@ -1,6 +1,6 @@
 export type CustomerLocale = "ja" | "en";
 
-const customerRoutes = new Set(["/", "/start", "/auth", "/story", "/studio", "/terms", "/privacy", "/legal"]);
+const customerRoutes = new Set(["/", "/start", "/auth", "/story", "/studio", "/quiz", "/terms", "/privacy", "/legal"]);
 
 export function customerLocale(value: unknown): CustomerLocale {
   return value === "en" ? "en" : "ja";
