@@ -19,6 +19,7 @@ export function GET(request: Request) {
     `${origin}/senior-dog-memories`,
     `${origin}/aiken-omoide-douga`,
     `${origin}/pet-loss-aiken-omoide`,
+    `${origin}/pet-loss-inu-ihin`,
     `${origin}/aiken-shashin-douga`,
     `${origin}/aiken-shashin-seiri`,
     `${origin}/aiken-photo-goods`,

@@ -206,6 +206,7 @@ test("serves crawl controls and an absolute public sitemap", async () => {
   for (const path of [
     "aiken-omoide-douga",
     "pet-loss-aiken-omoide",
+    "pet-loss-inu-ihin",
     "aiken-shashin-douga",
     "aiken-shashin-seiri",
     "uchinoko-kinenbi-douga",
@@ -241,6 +242,21 @@ test("publishes and links the Japanese dog growth record guide", async () => {
   const sitemap = await render("/sitemap.xml");
   assert.equal(sitemap.status, 200);
   assert.match(await sitemap.text(), /<loc>http:\/\/localhost\/dog-growth-record<\/loc>/);
+});
+
+test("keeps the pet loss belongings article discoverable and free of sales prompts", async () => {
+  const path = "/pet-loss-inu-ihin";
+  const response = await render(path);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.ok(html.includes(`rel="canonical" href="https://www.wanmemory.com${path}"`));
+  assert.match(html, /愛犬の遺品整理はいつから/);
+  assert.match(html, /家族と、片づけたい時期が違ったら/);
+  assert.match(html, /"@type":"Article"/);
+  assert.doesNotMatch(html, /href="\/(?:start|studio|auth|film|#plans)|申し込み|4,980|12,800|moving-storybook-service|<video|<form|noindex/);
+  for (const source of ["/guides", "/pet-loss-aiken-omoide"]) {
+    assert.ok((await (await render(source)).text()).includes(`href="${path}"`));
+  }
 });
 
 test("renders focused Japanese SEO guide pages", async () => {
@@ -312,7 +328,6 @@ test("server-renders public support and legal pages", async () => {
 
   const legalResponse = await render("/legal");
   const legalHtml = await legalResponse.text();
-  assert.match(legalHtml, /<dt>販売事業者<\/dt><dd>金具泰<\/dd>/);
   assert.match(legalHtml, /<dt>屋号<\/dt><dd>WAN MEMORY<\/dd>/);
   assert.doesNotMatch(legalHtml, /〒\d{3}-\d{4}/);
   assert.doesNotMatch(legalHtml, /href="tel:/);
@@ -326,15 +341,27 @@ test("server-renders public support and legal pages", async () => {
   assert.match(legalHtml, /通常3〜5日/);
   assert.match(legalHtml, /公開期限・月額利用料なし/);
 
+  assert.match(legalHtml, /販売事業者・運営統括責任者の氏名、所在地、電話番号<\/dt><dd>下記のメールアドレス宛てにご請求ください。/);
+  const englishLegal = await (await render("/en/legal")).text();
+  assert.match(englishLegal, /names, address and phone number<\/dt><dd>Please email us/);
+  assert.match(englishLegal, /promptly by email before you decide whether to order/);
+  for (const page of [legalHtml, englishLegal]) {
+    assert.match(page, /href="mailto:info@wanmemory\.com"/);
+    assert.doesNotMatch(page, /href="tel:|〒\d{3}-\d{4}/);
+  }
+
   const contactResponse = await render("/contact");
   const contactHtml = await contactResponse.text();
   assert.match(contactHtml, /info@wanmemory\.com/);
   assert.match(contactHtml, /mailto:info@wanmemory\.com/);
-  assert.doesNotMatch(contactHtml, /ggutae0@gmail\.com/);
-  assert.doesNotMatch(contactHtml, /href="tel:/);
-  assert.match(contactHtml, /運営：/);
-  assert.match(contactHtml, /金具泰/);
-  assert.match(contactHtml, /屋号：/);
+  assert.doesNotMatch(contactHtml, /href="tel:|運営：/);
+  assert.match(contactHtml, /href="\/legal"/);
+  const homeHtml = await (await render("/")).text();
+  assert.doesNotMatch(homeHtml, /"legalName"|"telephone"|"streetAddress"/);
+  for (const page of [homeHtml, legalHtml, englishLegal, contactHtml]) {
+    const emails = page.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi) ?? [];
+    assert.deepEqual([...new Set(emails)], ["info@wanmemory.com"]);
+  }
 
   const privacyResponse = await render("/privacy");
   const privacyHtml = await privacyResponse.text();

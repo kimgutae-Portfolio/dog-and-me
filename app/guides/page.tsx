@@ -9,7 +9,8 @@ const description = "犬との思い出作り、写真の整理と保存、写�
 export const metadata: Metadata = { title, description, alternates: { canonical: "/guides" } };
 
 const topics = [
-  { title: "毎日の思い出を作る・残す", paths: ["/inu-omoide-zukuri", "/dog-growth-record", "/dog-trip-photos", "/senior-dog-memories", "/aiken-omoide-douga", "/pet-loss-aiken-omoide"] },
+  { title: "毎日の思い出を作る・残す", paths: ["/inu-omoide-zukuri", "/dog-growth-record", "/dog-trip-photos", "/senior-dog-memories", "/aiken-omoide-douga"] },
+  { title: "愛犬とのお別れのあとに", paths: ["/pet-loss-aiken-omoide", "/pet-loss-inu-ihin"] },
   { title: "写真を整理して、作品・記念品にする", paths: ["/aiken-shashin-seiri", "/dog-photo-guide", "/aiken-shashin-douga", "/aiken-photo-goods", "/uchinoko-illust"] },
   { title: "誕生日・うちの子記念日", paths: ["/dog-birthday-message", "/dog-birthday-message-english", "/dog-birthday-photo", "/uchinoko-kinenbi-message", "/uchinoko-kinenbi-douga", "/aikenka-present"] },
 ];

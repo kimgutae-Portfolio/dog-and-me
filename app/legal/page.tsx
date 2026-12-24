@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { InfoPage } from "../components/InfoPage";
 import { formatYen, MEMORY_FILM_PRICING, MEMORY_VIDEO_PRICING } from "../lib/pricing";
-import { BUSINESS_NAME, BUSINESS_OPERATOR, SUPPORT_EMAIL } from "../lib/site";
+import { BUSINESS_NAME, SUPPORT_EMAIL } from "../lib/site";
 
 export const metadata: Metadata = {
   title: "特定商取引法に基づく表記",
@@ -10,16 +10,10 @@ export const metadata: Metadata = {
 };
 
 const rows = [
-  ["販売事業者", BUSINESS_OPERATOR],
   ["屋号", BUSINESS_NAME],
-  ["運営統括責任者", BUSINESS_OPERATOR],
   [
-    "所在地",
-    "ご請求に応じて、お申し込みの意思決定に先立って遅滞なく電子メールで開示します。",
-  ],
-  [
-    "電話番号",
-    "ご請求に応じて、お申し込みの意思決定に先立って遅滞なく電子メールで開示します。",
+    "販売事業者・運営統括責任者の氏名、所在地、電話番号",
+    "下記のメールアドレス宛てにご請求ください。お申し込みの意思決定に先立って遅滞なく電子メールで開示します。",
   ],
   ["お問い合わせ", SUPPORT_EMAIL],
   ["サービス名", "WAN MEMORY うちの子の動く絵本"],
@@ -96,7 +90,7 @@ export default function LegalPage() {
           お客様ごとの確定料金、予定納期、制作内容、キャンセル条件は、カード決済へ進む前に制作室で改めて表示します。内容に同意しない限り決済は行われません。
         </p>
       </aside>
-  <p className="info-updated">最終更新日：2026年11月19日</p>
+  <p className="info-updated">最終更新日：2026年12月24日</p>
     </InfoPage>
   );
 }

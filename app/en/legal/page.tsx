@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import { EnglishPolicy } from "../EnglishPolicy";
 import { formatYen, MEMORY_FILM_PRICING, MEMORY_VIDEO_PRICING } from "../../lib/pricing";
-import { BUSINESS_NAME, BUSINESS_OPERATOR, SUPPORT_EMAIL } from "../../lib/site";
+import { BUSINESS_NAME, SUPPORT_EMAIL } from "../../lib/site";
 
 export const metadata: Metadata = { title: "Sales and Cancellation Terms", alternates: { canonical: "/en/legal", languages: { ja: "/legal", en: "/en/legal" } } };
 
-const disclosure = "Available promptly by email upon request before you decide to place an order.";
 const salesTerms = [
-  ["Seller and representative", BUSINESS_OPERATOR],
   ["Trade name", BUSINESS_NAME],
-  ["Address", disclosure],
-  ["Phone number", disclosure],
+  ["Seller’s and representative’s names, address and phone number", "Please email us at the address below. We will provide these details promptly by email before you decide whether to order."],
+  ["Contact", SUPPORT_EMAIL],
   ["Service", "A made-to-order moving storybook of about 40 seconds, based on five memories and photos. Review two story concepts, then the illustrations and story text before animation. The Website Plan adds five illustrated pages, a dedicated website with an album, a mini character and eight LINE stickers."],
   ["Price", `Video Plan: ¥${formatYen(MEMORY_VIDEO_PRICING.price)}. Storybook + Website Plan: ¥${formatYen(MEMORY_FILM_PRICING.price)}. Prices include tax. Both plans include edits to two illustrated scenes and one video scene. Each revision uses one scene allowance, except corrections to our errors. Any additional work and charges are disclosed for your approval. The dedicated website has no set expiration or monthly fee. LINE STORE purchases are separate.`],
   ["Other costs", "You pay any internet or connection costs. Additional charges, if any, are disclosed before the contract."],
@@ -25,10 +23,13 @@ const salesTerms = [
 
 export default function EnglishSalesTerms() {
   return <EnglishPolicy title="Sales and Cancellation Terms">
-    <dl className="legal-table">{salesTerms.map(([label, detail]) => <div key={label}><dt>{label}</dt><dd>{detail}</dd></div>)}
-      <div><dt>Contact</dt><dd><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></dd></div>
+    <dl className="legal-table">
+      {salesTerms.map(([label, detail]) => <div key={label}>
+        <dt>{label}</dt>
+        <dd>{label === "Contact" ? <a href={`mailto:${SUPPORT_EMAIL}`}>{detail}</a> : detail}</dd>
+      </div>)}
     </dl>
     <aside className="info-note"><strong>Review before paying</strong><p>Your studio shows the final price, scope, estimated delivery date and cancellation terms before you continue to card payment.</p></aside>
-    <p className="info-updated">Sales terms updated November 19, 2026.</p>
+    <p className="info-updated">Sales terms updated December 24, 2026.</p>
   </EnglishPolicy>;
 }

@@ -15,6 +15,11 @@ export const guides = [
     "/pet-loss-aiken-omoide",
   ],
   [
+    "愛犬の遺品整理はいつから？ まだ片づけられないときに",
+    "首輪やベッドの置き場所と、家族に気持ちを伝える言葉",
+    "/pet-loss-inu-ihin",
+  ],
+  [
     "愛犬の誕生日メッセージ例文8選",
     "その子らしい言葉の書き方と、写真・動画への残し方",
     "/dog-birthday-message",

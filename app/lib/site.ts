@@ -7,7 +7,6 @@ export const DEFAULT_SITE_ORIGIN = "https://www.wanmemory.com";
 export const SUPPORT_EMAIL = "info@wanmemory.com";
 export const INSTAGRAM_URL = "https://www.instagram.com/wanmemory.official/";
 export const BUSINESS_NAME = "WAN MEMORY";
-export const BUSINESS_OPERATOR = "金具泰";
 export const START_STORY_HREF = "/start";
 export const STORY_START_STORAGE_KEY = "wan-memory-story-start";
 export const APPLICATIONS_OPEN = true;

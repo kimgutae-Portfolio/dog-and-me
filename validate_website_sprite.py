@@ -1,6 +1,7 @@
+from pathlib import Path
 from PIL import Image
 
-path = "/Users/gimgutae/Developer/dog-and-me/website-character-sprite.png"
+path = Path(__file__).resolve().with_name("website-character-sprite.png")
 im = Image.open(path)
 assert im.mode == "RGBA"
 assert im.size == (1448, 1086)

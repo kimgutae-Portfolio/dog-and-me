@@ -1,0 +1,45 @@
+.page {
+  min-height: 100svh;
+  background: #fbfaf6;
+  color: #303f43;
+  padding: 0 clamp(22px, 6vw, 76px);
+}
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 74px;
+  max-width: 1024px;
+  margin: auto;
+  border-bottom: 1px solid #dce2dc;
+  color: #48605c;
+  font-size: 14px;
+}
+.nav a { padding-block: 12px; }
+.nav a:first-child { font: 700 16px var(--round); letter-spacing: .06em; }
+.nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.reading {
+  max-width: 40em;
+  margin: auto;
+  padding: clamp(44px, 7vw, 96px) 0 clamp(64px, 10vw, 128px);
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 2.1;
+  letter-spacing: .035em;
+  line-break: strict;
+}
+.label { color: #4f6b63; font-size: 14px; letter-spacing: .12em; }
+.reading h1, .reading h2 {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  line-height: 1.7;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.reading h1 { margin: 16px 0 1.2em; font-size: clamp(19px, 5.9vw, 38px); }
+.reading h2 { margin-bottom: 1em; font-size: clamp(20px, 4.6vw, 26px); }
+.reading section { margin-top: clamp(48px, 6vw, 76px); }
+.reading p + p { margin-top: 1em; }
+.examples { margin: 1.6em 0; padding: 1.25em 1.4em; background: #eff3ee; }
+.examples dt { color: #35534a; font-weight: 700; }
+.examples dd + dt { margin-top: 1em; }
+.reading blockquote { margin: 1.4em 0; padding-left: 1em; border-left: 2px solid #9ab3ac; }
+.reading footer { margin-top: 3em; padding-top: 2em; border-top: 1px solid #cfdad5; color: #365650; }

@@ -1,7 +1,7 @@
 from PIL import Image, ImageOps, ImageDraw
 from pathlib import Path
 
-root = Path('/Users/gimgutae/Downloads/WM-2026-9AF62D-website-character/reference-photos')
+root = Path.home() / 'Downloads/WM-2026-9AF62D-website-character/reference-photos'
 files = sorted(root.glob('*.png'))
 thumbs = []
 for f in files:

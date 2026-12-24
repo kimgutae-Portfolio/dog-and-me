@@ -11,7 +11,7 @@
   - 부득이하게 직접 실행했다면 `supabase migration repair --status applied <버전>`으로 이력을 맞춘 뒤, `supabase migration list`에서 Local과 Remote가 일치하는지 확인한다.
 - `202607220001_appearance_photo_review.sql` 적용 후 `orders`에 대표 얼굴·전신·선택 시기·사진 분석 상태 컬럼과 관련 RPC가 생성됐는지 확인한다.
 - `202607250001`〜`202607250003` 적용 후 다음을 확인한다: `orders.status`에 `stills_review` 허용, `assets.category`에 `scene_still` 허용, `order_memories.dog_behavior`가 nullable, `order_has_current_consents`가 통합 동의 버전(`2026-07-25-photo-people-v2`)을 요구.
-- SQL Editor에서 `select public.bootstrap_first_admin('ggutae0@gmail.com');`를 실행한다. 이미 관리자가 있으면 실패하는 것이 정상이다.
+- 최초 관리자 등록 시 `admin@example.invalid`를 실제 관리자 계정 주소로 바꿔 SQL Editor에서 `select public.bootstrap_first_admin('admin@example.invalid');`를 실행한다. 이미 관리자가 있으면 실패하는 것이 정상이다.
 - `profiles`에서 정상 로그인할 관리자 1명 이상을 확인한다.
 - `security_events`에 역할 변경 기록이 남았는지 확인한다.
 

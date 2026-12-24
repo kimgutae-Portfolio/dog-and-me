@@ -1,7 +1,8 @@
+from pathlib import Path
 from PIL import Image, ImageFilter
 
-SOURCE = "/Users/gimgutae/.codex/generated_images/01a0369a-0739-7701-8354-ec38e0d188fd/exec-bb718ecc-92f6-4a44-a780-353592ca85ec.png"
-DEST = "/Users/gimgutae/Developer/dog-and-me/website-character-sprite.png"
+SOURCE = Path.home() / ".codex/generated_images/01a0369a-0739-7701-8354-ec38e0d188fd/exec-bb718ecc-92f6-4a44-a780-353592ca85ec.png"
+DEST = Path(__file__).resolve().with_name("website-character-sprite.png")
 
 src = Image.open(SOURCE).convert("RGB")
 w, h = src.size

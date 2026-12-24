@@ -5,7 +5,6 @@ import { StartStoryLink } from "../components/StartStoryLink";
 import {
   APPLICATIONS_OPEN,
   BUSINESS_NAME,
-  BUSINESS_OPERATOR,
   PRELAUNCH_COPY,
   PRELAUNCH_TITLE,
   SUPPORT_EMAIL,
@@ -55,9 +54,7 @@ export default function ContactPage() {
           </a>
         </div>
         <p>
-          <small>
-            運営：{BUSINESS_OPERATOR}（屋号：{BUSINESS_NAME}）
-          </small>
+          <small>{BUSINESS_NAME}｜<Link className="text-link" href="/legal">特定商取引法に基づく表記</Link></small>
         </p>
       </section>
     </InfoPage>

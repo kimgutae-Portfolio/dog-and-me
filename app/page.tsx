@@ -22,7 +22,6 @@ import {
   SITE_DESCRIPTION,
   SITE_NAME,
   BUSINESS_NAME,
-  BUSINESS_OPERATOR,
   SUPPORT_EMAIL,
   INSTAGRAM_URL,
 } from "./lib/site";
@@ -120,7 +119,6 @@ export default async function Home() {
       "@type": "Organization",
       "@id": `${origin}/#organization`,
       name: BUSINESS_NAME,
-      legalName: BUSINESS_OPERATOR,
       url: origin,
       email: SUPPORT_EMAIL,
       description: SITE_DESCRIPTION,
